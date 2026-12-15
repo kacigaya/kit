@@ -1,0 +1,106 @@
+package app.kit.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.kit.theme.Space
+
+/**
+ * The about screen: [appName], [version] text with an optional [action] beside it (such as a
+ * "What's new" button), then [content], usually [SettingsGroup]s of [AboutLinkRow]s.
+ */
+@Composable
+fun AboutScreen(
+    title: String,
+    appName: String,
+    version: String,
+    backIcon: Painter,
+    backLabel: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+    content: LazyListScope.() -> Unit,
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeFlexibleTopAppBar(
+                title = { Text(title, Modifier.semantics { heading() }) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(backIcon, backLabel) } },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = Space.ContentMaxWidth).fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
+                verticalArrangement = Arrangement.spacedBy(Space.S24),
+            ) {
+                item(key = "about-app") {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
+                        Text(appName, style = MaterialTheme.typography.headlineSmall)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Space.S12),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(version, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            action?.invoke()
+                        }
+                    }
+                }
+                content()
+            }
+        }
+    }
+}
+
+/** A credit or link that opens its web page, [index] of [count] in its group. */
+@Composable
+fun AboutLinkRow(
+    title: String,
+    summary: String,
+    openIcon: Painter,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: Painter? = null,
+    index: Int = 0,
+    count: Int = 1,
+) {
+    SettingsRow(
+        title = title,
+        modifier = modifier,
+        summary = summary,
+        icon = icon,
+        index = index,
+        count = count,
+        trailing = { Icon(openIcon, contentDescription = null, Modifier.size(20.dp)) },
+        onClick = onClick,
+    )
+}
