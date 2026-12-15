@@ -1,11 +1,49 @@
-# kit
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/readme/dark/banner-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/banner.svg"><source media="(max-width: 640px)" srcset="assets/readme/light/banner-m.svg"><img src="assets/readme/light/banner.svg" alt="kit: One design system for five Android apps" width="100%"></picture>
+
+<a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-install.svg"><img src="assets/readme/light/btn-install.svg" alt="Install"></picture></a>
+<a href="#components"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-components.svg"><img src="assets/readme/light/btn-components.svg" alt="Components"></picture></a>
+<a href="#rules"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-rules.svg"><img src="assets/readme/light/btn-rules.svg" alt="Rules"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-m3e.svg"><img src="assets/readme/light/badge-m3e.svg" alt="Material 3 Expressive"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-allo.svg"><img src="assets/readme/light/badge-allo.svg" alt="Allo typeface"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-submodule.svg"><img src="assets/readme/light/badge-submodule.svg" alt="Git submodule"></picture>
+
+</div>
 
 The shared Jetpack Compose design system of light-sky, muzik, velin, itivio and cirvue. Its code is copied and merged from those apps. It is not a new design.
 
 - `:theme` (`app.kit:theme`): `KitTheme`, `KitBrand`, `ThemeMode`, Allo typography, tokens.
 - `:ui` (`app.kit:ui`, depends on `:theme`): stateless components.
 
-## Install
+<h2 id="features"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-features.svg"><img src="assets/readme/light/h-features.svg" alt="Features"></picture></h2>
+
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/readme/dark/features-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/features.svg"><source media="(max-width: 640px)" srcset="assets/readme/light/features-m.svg"><img src="assets/readme/light/features.svg" alt="Features: one theme, Allo everywhere, predictive back, shared components, from one seed color, and tested in every theme" width="100%"></picture>
+
+<details>
+<summary><b>Screenshots</b></summary>
+
+The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color off.
+
+| About | Licenses | Back gesture |
+|---|---|---|
+| <img src="ui/src/test/screenshots/about-screen-light.png" width="240" alt="about screen, light theme"> | <img src="ui/src/test/screenshots/licenses-screen-light.png" width="240" alt="licenses screen, light theme"> | <img src="ui/src/test/screenshots/back-card-light.png" width="240" alt="back card, light theme"> |
+| <img src="ui/src/test/screenshots/about-screen-dark.png" width="240" alt="about screen, dark theme"> | <img src="ui/src/test/screenshots/licenses-screen-dark.png" width="240" alt="licenses screen, dark theme"> | <img src="ui/src/test/screenshots/back-card-dark.png" width="240" alt="back card, dark theme"> |
+
+| Component | Light | Dark |
+|---|---|---|
+| `FloatingNavBar` | <img src="ui/src/test/screenshots/floating-nav-bar-light.png" width="320" alt="FloatingNavBar, light theme"> | <img src="ui/src/test/screenshots/floating-nav-bar-dark.png" width="320" alt="FloatingNavBar, dark theme"> |
+| `SettingsGroup`, `SettingsRow` | <img src="ui/src/test/screenshots/settings-light.png" width="320" alt="SettingsGroup and SettingsRow, light theme"> | <img src="ui/src/test/screenshots/settings-dark.png" width="320" alt="SettingsGroup and SettingsRow, dark theme"> |
+| `ThemePicker` | <img src="ui/src/test/screenshots/theme-picker-light.png" width="320" alt="ThemePicker, light theme"> | <img src="ui/src/test/screenshots/theme-picker-dark.png" width="320" alt="ThemePicker, dark theme"> |
+| `ChoiceButtons` | <img src="ui/src/test/screenshots/choice-buttons-light.png" width="320" alt="ChoiceButtons, light theme"> | <img src="ui/src/test/screenshots/choice-buttons-dark.png" width="320" alt="ChoiceButtons, dark theme"> |
+| `StatusMessage` | <img src="ui/src/test/screenshots/status-message-light.png" width="320" alt="StatusMessage, light theme"> | <img src="ui/src/test/screenshots/status-message-dark.png" width="320" alt="StatusMessage, dark theme"> |
+| `Skeleton`, `Bone` | <img src="ui/src/test/screenshots/skeleton-light.png" width="320" alt="Skeleton and Bone, light theme"> | <img src="ui/src/test/screenshots/skeleton-dark.png" width="320" alt="Skeleton and Bone, dark theme"> |
+| `AboutDeveloperRow` | <img src="ui/src/test/screenshots/about-developer-row-light.png" width="320" alt="AboutDeveloperRow, light theme"> | <img src="ui/src/test/screenshots/about-developer-row-dark.png" width="320" alt="AboutDeveloperRow, dark theme"> |
+
+</details>
+
+<h2 id="install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-install.svg"><img src="assets/readme/light/h-install.svg" alt="Install"></picture></h2>
 
 kit is not published to Maven. Each app adds it as a Git submodule at `<app>/kit` and includes its build.
 
@@ -41,7 +79,7 @@ Requirements for the app:
 
 To update kit, run `git submodule update --remote kit` and commit the new submodule commit.
 
-## Theme
+<h2 id="theme"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-theme.svg"><img src="assets/readme/light/h-theme.svg" alt="Theme"></picture></h2>
 
 Generate the app's fallback color schemes once, from the brand seed color:
 
@@ -83,7 +121,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | `screenCornerRadius()` | The display corner radius (API 31+), else 28 dp |
 | `readableOn(container, preferred)` | `preferred` if its WCAG contrast (drawn over `container`) is at least 4.5:1, else black or white |
 
-## Components
+<h2 id="components"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-components.svg"><img src="assets/readme/light/h-components.svg" alt="Components"></picture></h2>
 
 | Component | Source app |
 |---|---|
@@ -105,7 +143,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `SettingsRow` dims to 38 % when `enabled = false`, in every mode.
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
 
-## Rules
+<h2 id="rules"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-rules.svg"><img src="assets/readme/light/h-rules.svg" alt="Rules"></picture></h2>
 
 - Components are stateless. They take content as slots and parameters.
 - `modifier: Modifier = Modifier` is the first optional parameter.
@@ -117,9 +155,9 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` only where material3 1.5.0 needs it (`LoadingIndicator`, `MaterialShapes`).
 - Touch targets are at least 48 × 48 dp. Each component works at 200 % font scale.
 
-## Icons
+<h2 id="icons"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-icons.svg"><img src="assets/readme/light/h-icons.svg" alt="Icons"></picture></h2>
 
-Apps draw their own icons. kit ships none.
+Apps draw their own icons. kit's modules ship no UI icons. The icons in `assets/icons/` are for this README only.
 
 - Vector drawable on a 24 dp canvas. The live area is 2 to 22.
 - Strokes have round caps and round joins.
@@ -127,6 +165,25 @@ Apps draw their own icons. kit ships none.
 - Selected navigation items use a filled twin of the outline icon.
 - File name: `ic_<name>.xml`, and `ic_<name>_filled.xml` for the twin.
 
-## License
+<h2 id="build"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-build.svg"><img src="assets/readme/light/h-build.svg" alt="Build and test"></picture></h2>
 
-The Allo font is under the SIL Open Font License 1.1: `licenses/Allo-OFL.txt`.
+Requirements: JDK 21 and the Android SDK with platform `android-37.2`. Set `sdk.dir` in `local.properties` or set `ANDROID_HOME`.
+
+```sh
+git clone https://github.com/kacigaya/kit.git
+cd kit
+./gradlew build
+uv run tools/test_gen_color_schemes.py
+```
+
+<details>
+<summary><b>Tests</b></summary>
+
+- `./gradlew build` compiles both modules, runs lint, the unit tests, and the screenshot tests. The screenshot tests use Robolectric and Roborazzi, and compare each component in light, dark and 200 % font scale with the images in `ui/src/test/screenshots/`. To record new images after an intended change, add `-Proborazzi.test.record=true` to `./gradlew :ui:testDebugUnitTest`.
+- `uv run tools/test_gen_color_schemes.py` checks the color generator: a round trip for seed `#3D5A98`, the package rules and name checks.
+
+</details>
+
+<h2 id="credits"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-credits.svg"><img src="assets/readme/light/h-credits.svg" alt="Credits"></picture></h2>
+
+The code is copied and merged from [light-sky](https://github.com/kacigaya/light-sky), [muzik](https://github.com/kacigaya/muzik), [velin](https://github.com/kacigaya/velin), [itivio](https://github.com/kacigaya/itivio) and [cirvue](https://github.com/kacigaya/cirvue). The text in kit and the README images use the [Allo](https://allo.joshpuckett.me/) typeface by Josh Puckett, under the SIL Open Font License 1.1 ([licenses/Allo-OFL.txt](licenses/Allo-OFL.txt)). The README icons are drawn for kit with the light-sky icon rules. The color generator uses [materialyoucolor](https://pypi.org/project/materialyoucolor/).
