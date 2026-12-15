@@ -38,6 +38,13 @@ class ThemeTest {
     }
 
     @Test
+    fun readableOnMeasuresTranslucentPreferredColorOverContainer() {
+        assertEquals(Color.Black, readableOn(Color.White, preferred = Color.Transparent))
+        assertEquals(Color.Black, readableOn(Color.White, preferred = Color.Black.copy(alpha = 0.3f)))
+        assertEquals(Color.Black.copy(alpha = 0.9f), readableOn(Color.White, preferred = Color.Black.copy(alpha = 0.9f)))
+    }
+
+    @Test
     fun readableOnPicksBlackOrWhiteWithoutPreferredColor() {
         assertEquals(Color.Black, readableOn(Color(0xFFFFDE00)))
         assertEquals(Color.White, readableOn(Color(0xFF003F7F)))

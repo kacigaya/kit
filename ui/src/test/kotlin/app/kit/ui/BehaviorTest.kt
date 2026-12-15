@@ -1,0 +1,94 @@
+package app.kit.ui
+
+import android.provider.Settings
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.test.core.app.ApplicationProvider
+import app.kit.theme.KitTheme
+import app.kit.theme.ThemeMode
+import androidx.compose.runtime.CompositionLocalProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import android.os.Looper
+import android.content.Context
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "en-rGB-w412dp-h915dp-xhdpi")
+class BehaviorTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun setAnimatorScale(scale: Float) {
+        val resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
+        Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale)
+        resolver.notifyChange(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), null)
+        shadowOf(Looper.getMainLooper()).idle()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun animationsEnabledFollowsTheSystemSettingBothWays() {
+        var enabled: Boolean? = null
+        compose.setContent { enabled = animationsEnabled() }
+        compose.waitForIdle()
+        assertEquals(true, enabled)
+        setAnimatorScale(0f)
+        assertEquals(false, enabled)
+        setAnimatorScale(1f)
+        assertEquals(true, enabled)
+    }
+
+    @Test
+    fun statusMessageScrollsToItsActionWhenTooTall() {
+        compose.setContent {
+            KitTheme(TestBrand, ThemeMode.Light, dynamicColor = false) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    StatusMessage(
+                        title = "No connection",
+                        modifier = Modifier.height(240.dp),
+                        body = "Check your network connection, then try again. ".repeat(6),
+                        actionLabel = "Retry",
+                        onAction = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Retry").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun inlineStatusMessageTakesOnlyItsContentHeight() {
+        compose.setContent {
+            KitTheme(TestBrand, ThemeMode.Light, dynamicColor = false) {
+                Column(Modifier.fillMaxSize()) {
+                    Text("Above")
+                    StatusMessage("Nothing here", Modifier.testTag("message"))
+                    Text("Below", Modifier.testTag("below"))
+                }
+            }
+        }
+        val message = compose.onNodeWithTag("message").getBoundsInRoot()
+        assertTrue("message height ${message.height}", message.height < 200.dp)
+        assertEquals(message.bottom, compose.onNodeWithTag("below").getBoundsInRoot().top)
+    }
+}

@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -32,7 +34,7 @@ object Space {
     /** 16 dp in compact windows, 24 dp from the medium width class (600 dp). */
     val ScreenMargin: Dp
         @Composable @ReadOnlyComposable
-        get() = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+        get() = if (with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp) 24.dp else 16.dp
 }
 
 object KitEasing {
@@ -66,7 +68,8 @@ fun screenCornerRadius(): Dp {
 
 /**
  * A content color for text on [container]: [preferred] when it has a WCAG contrast of at least
- * 4.5:1, otherwise black or white, whichever has more contrast.
+ * 4.5:1, otherwise black or white, whichever has more contrast. A translucent [preferred] is
+ * measured as drawn over [container].
  */
 fun readableOn(container: Color, preferred: Color? = null): Color {
     fun contrast(content: Color): Float {
@@ -74,6 +77,6 @@ fun readableOn(container: Color, preferred: Color? = null): Color {
         val dark = minOf(container.luminance(), content.luminance())
         return (light + 0.05f) / (dark + 0.05f)
     }
-    if (preferred != null && contrast(preferred) >= 4.5f) return preferred
+    if (preferred != null && contrast(preferred.compositeOver(container)) >= 4.5f) return preferred
     return if (contrast(Color.Black) >= contrast(Color.White)) Color.Black else Color.White
 }

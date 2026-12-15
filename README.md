@@ -32,7 +32,14 @@ dependencies {
 }
 ```
 
-The app must use the same Android Gradle Plugin version as kit (AGP 9.5.3). To update kit, run `git submodule update --remote kit` and commit the new submodule commit.
+kit is built from source with its own `local.properties`, which Git ignores. After a fresh clone, copy the app's `local.properties` into `kit/`, or set `ANDROID_HOME`, or the build fails with "SDK location not found". In CI, check out with `submodules: recursive` and set `ANDROID_HOME`.
+
+Requirements for the app:
+- The same Android Gradle Plugin version as kit (AGP 9.5.3). Gradle refuses two AGP versions in one build.
+- `compileSdk` android-37.2 (`release(37) { minorApiLevel = 2 }`), because Compose UI 1.13 needs 37.1 or later.
+- kit exposes Compose BOM 2026.12.00 (material3 1.5.0) and Kotlin stdlib 2.5.0. Gradle picks the highest version, so an app on an older BOM is upgraded when it adds kit.
+
+To update kit, run `git submodule update --remote kit` and commit the new submodule commit.
 
 ## Theme
 
@@ -42,7 +49,7 @@ Generate the app's fallback color schemes once, from the brand seed color:
 uv run kit/tools/gen_color_schemes.py "#3D5A98" app/src/main/kotlin/app/example/ui/theme/ExampleBrand.kt
 ```
 
-The script writes `val ExampleBrand = KitBrand(...)` (tonal spot, 2021 spec, standard, medium and high contrast, light and dark). It takes the package from the path after `kotlin/` or `java/`. Regenerate the file instead of editing it. kit holds no app colors.
+The script writes `val ExampleBrand = KitBrand(...)` (tonal spot, 2021 spec, standard, medium and high contrast, light and dark). It takes the package from the path after `src/<source set>/kotlin/` or `java/`, and the value name from the file name. It stops if a package segment or the file name is not a valid Kotlin name. Regenerate the file instead of editing it. kit holds no app colors.
 
 ```kotlin
 KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() }
@@ -67,14 +74,14 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | Token | Value |
 |---|---|
 | `Space.S2` … `Space.S48` | 2, 4, 8, 12, 16, 24, 32, 48 dp (4 dp grid) |
-| `Space.ScreenMargin` | 16 dp below 600 dp window width, 24 dp from 600 dp |
+| `Space.ScreenMargin` | 16 dp below 600 dp window width, 24 dp from 600 dp (`LocalWindowInfo`) |
 | `Space.CardPadding` | 16 dp |
 | `Space.ContentMaxWidth` | 840 dp |
 | `KitEasing.BackGesture` | `CubicBezierEasing(0.1, 0.1, 0, 1)`, for back gesture progress |
 | `KitEasing.EmphasizedDecelerate` | `CubicBezierEasing(0.05, 0.7, 0.1, 1)` |
 | `KitEasing.EmphasizedAccelerate` | `CubicBezierEasing(0.3, 0, 0.8, 0.15)` |
 | `screenCornerRadius()` | The display corner radius (API 31+), else 28 dp |
-| `readableOn(container, preferred)` | `preferred` if its WCAG contrast is at least 4.5:1, else black or white |
+| `readableOn(container, preferred)` | `preferred` if its WCAG contrast (drawn over `container`) is at least 4.5:1, else black or white |
 
 ## Components
 
@@ -90,7 +97,9 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 
 - `BackCard`: put `BackCardPage` in a `NavEntryDecorator` and pass `BackCardTransform` as `predictivePopTransitionSpec` of `NavDisplay`. `rememberBackCard { backStack.size }` follows the gesture through the navigation event dispatcher. `NavDisplay` keeps the back handler. Keep entry metadata maps stable (`remember` or a top-level `val`).
 - `FloatingNavBar`: tabs are `Triple(key, label, icon)`. The icon slot gets the content color.
-- `Skeleton` pulses every 900 ms and does not pulse when system animations are off.
+- `Skeleton` pulses every 900 ms. It stops while system animations are off and follows changes to that setting.
+- `StatusMessage` and `LoadingPane` take the full width and the height that `modifier` sets. Pass `Modifier.fillMaxSize()` for a full pane; pass nothing for an inline message. `StatusMessage` scrolls when its content is taller than its height.
+- `SettingsRow` dims to 38 % when `enabled = false`, in every mode.
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
 
 ## Rules

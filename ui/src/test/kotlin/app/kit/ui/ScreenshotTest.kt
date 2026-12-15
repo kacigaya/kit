@@ -175,9 +175,10 @@ class ScreenshotTest(private val variant: String) {
     @Test
     fun settingsRows() = capture("settings") {
         SettingsGroup(title = "General") {
-            SettingsRow("Language", summary = "English", icon = rememberVectorPainter(Dot), index = 0, count = 3, onClick = {})
-            SettingsRow("Alerts", summary = "Rain and severe weather", icon = rememberVectorPainter(Dot), index = 1, count = 3, checked = true, onCheckedChange = {})
-            SettingsRow("Storage", summary = "12 MB", index = 2, count = 3)
+            SettingsRow("Language", summary = "English", icon = rememberVectorPainter(Dot), index = 0, count = 4, onClick = {})
+            SettingsRow("Alerts", summary = "Rain and severe weather", icon = rememberVectorPainter(Dot), index = 1, count = 4, checked = true, onCheckedChange = {})
+            SettingsRow("Storage", summary = "12 MB", index = 2, count = 4)
+            SettingsRow("Sync", summary = "Needs an account", icon = rememberVectorPainter(Dot), index = 3, count = 4, enabled = false, onClick = {})
         }
     }
 

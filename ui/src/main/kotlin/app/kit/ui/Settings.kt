@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
@@ -26,6 +27,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kit.theme.Space
 import app.kit.theme.ThemeMode
+
+/** Material opacity of disabled content. */
+private const val DisabledAlpha = 0.38f
 
 /** A heading above a group of content. */
 @Composable
@@ -87,12 +91,13 @@ fun SettingsRow(
     onClick: (() -> Unit)? = null,
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index, count)
-    val tile: (@Composable () -> Unit)? = icon?.let { { IconTile(it, Modifier.size(40.dp), tileColor, iconColor) } }
+    val tile: (@Composable () -> Unit)? = icon?.let { { IconTile(it, Modifier.size(40.dp).alpha(if (enabled) 1f else DisabledAlpha), tileColor, iconColor) } }
     val supporting: (@Composable () -> Unit)? = summary?.let { { Text(it) } }
     val headline: @Composable () -> Unit = { Text(title, style = MaterialTheme.typography.titleMedium) }
     val colors = ListItemDefaults.segmentedColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     )
     when {
         onCheckedChange != null -> SegmentedListItem(
@@ -120,6 +125,7 @@ fun SettingsRow(
         )
         else -> SegmentedListItem(
             modifier = modifier,
+            enabled = enabled,
             shapes = shapes,
             colors = colors,
             leadingContent = tile,

@@ -6,7 +6,7 @@
 
 Usage: uv run tools/gen_color_schemes.py "#3D5A98" <app>/src/main/kotlin/<package path>/<Name>.kt
 
-The package comes from the path after kotlin/ or java/, the value name from the file name.
+The package comes from the path after src/<source set>/kotlin/ or java/, the value name from the file name.
 """
 import re
 import sys
@@ -38,14 +38,26 @@ def parse_seed(text):
     return 0xFF000000 | int(text.lstrip("#"), 16)
 
 
+KOTLIN_KEYWORDS = {"as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
+                   "interface", "is", "null", "object", "package", "return", "super", "this", "throw",
+                   "true", "try", "typealias", "typeof", "val", "var", "when", "while"}
+
+
+def check_name(name, what):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or name in KOTLIN_KEYWORDS:
+        raise SystemExit(f"{what} {name!r} is not a valid Kotlin name")
+    return name
+
+
 def package_of(path):
     parts = path.resolve().parent.parts
-    for root in ("kotlin", "java"):
-        if root in parts:
-            package = parts[len(parts) - parts[::-1].index(root):]
-            if package:
-                return ".".join(package)
-    raise SystemExit(f"cannot find the package: {path} is not under a kotlin/ or java/ source folder")
+    roots = [i for i in range(len(parts) - 2) if parts[i] == "src" and parts[i + 2] in ("kotlin", "java")]
+    if not roots:
+        raise SystemExit(f"cannot find the package: {path} is not under a src/<source set>/kotlin/ or java/ folder")
+    package = parts[roots[-1] + 3:]
+    if not package:
+        raise SystemExit(f"cannot find the package: {path} is directly in the source root")
+    return ".".join(check_name(segment, "package segment") for segment in package)
 
 
 def render(seed_text, package, name):
@@ -75,9 +87,9 @@ def main(argv):
     if len(argv) != 3:
         raise SystemExit(__doc__)
     path = Path(argv[2])
-    if path.suffix != ".kt" or not path.stem.isidentifier():
-        raise SystemExit(f"output must be a .kt file named like a Kotlin value, got {path}")
-    text = render(argv[1], package_of(path), path.stem)
+    if path.suffix != ".kt":
+        raise SystemExit(f"output must be a .kt file, got {path}")
+    text = render(argv[1], package_of(path), check_name(path.stem, "file name"))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
 

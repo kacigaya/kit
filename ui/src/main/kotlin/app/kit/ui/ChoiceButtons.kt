@@ -108,7 +108,7 @@ fun ChoiceButtons(
             ) {
                 ChoiceIcon(choice)
                 if (choice.text != null) {
-                    if (choice.icon != null) Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    if (choice.icon != null) Spacer(Modifier.width(6.dp))
                     Text(
                         choice.text,
                         style = MaterialTheme.typography.labelLargeEmphasized,
