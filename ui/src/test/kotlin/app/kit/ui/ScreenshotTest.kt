@@ -225,4 +225,55 @@ class ScreenshotTest(private val variant: String) {
             }
         }
     }
+
+    @Test
+    fun aboutDeveloperRow() = capture("about-developer-row") {
+        val dot = rememberVectorPainter(Dot)
+        AboutDeveloperRow("Gaya KACI", "github.com/kacigaya", dot, {})
+    }
+
+    @Test
+    fun licensesScreen() = capture("licenses-screen", screen = true) {
+        val dot = rememberVectorPainter(Dot)
+        LicensesScreen(
+            title = "Licenses",
+            subtitle = "5 open-source components",
+            groups = listOf(
+                LicenseGroup(
+                    "Apache License 2.0",
+                    listOf(
+                        LicenseEntry("Jetpack Compose and Material 3", "BOM 2026.12.00"),
+                        LicenseEntry("Media3", "1.11.1"),
+                        LicenseEntry("Room", "2.8.5"),
+                    ),
+                ),
+                LicenseGroup("GNU GPL 3.0", listOf(LicenseEntry("NewPipe Extractor", "v0.27.1"))),
+                LicenseGroup("SIL Open Font License 1.1", listOf(LicenseEntry("Allo", "Typeface"))),
+            ),
+            onOpen = { _, _ -> },
+            openIcon = dot,
+            backIcon = dot,
+            backLabel = "Back",
+            onBack = {},
+        )
+    }
+
+    @Test
+    fun licenseTextScreen() = capture("license-text-screen", screen = true) {
+        val dot = rememberVectorPainter(Dot)
+        LicenseTextScreen(
+            title = "Media3",
+            subtitle = "Apache License 2.0",
+            paragraphs = listOf(
+                "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/",
+                "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
+                "1. Definitions.",
+                "\"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.",
+                "\"Licensor\" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.",
+            ),
+            backIcon = dot,
+            backLabel = "Back",
+            onBack = {},
+        )
+    }
 }

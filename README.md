@@ -86,7 +86,10 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | `StatusMessage`, `LoadingPane` | velin, muzik, itivio |
 | `SettingsGroup`, `SettingsRow`, `SectionTitle`, `IconTile` | velin, muzik, itivio |
 | `ChoiceButtons`, `Choice`, `ThemePicker` | itivio, velin |
-| `AboutScreen`, `AboutLinkRow` | velin, itivio |
+| `AboutScreen`, `AboutLinkRow`, `AboutDeveloperRow` | velin, itivio (`AboutDeveloperRow`: new, approved mockup) |
+| `LicensesScreen`, `LicenseTextScreen`, `LicenseGroup`, `LicenseEntry` | new (approved mockup) |
+
+`AboutDeveloperRow` shows the developer avatar that kit bundles as `kit_developer_avatar`, so apps make no network request. The app passes the name and summary. `LicensesScreen` and `LicenseTextScreen` use the same top bar as `AboutScreen`, and the app passes the groups and reads each license text from its own resources.
 
 - `BackCard`: put `BackCardPage` in a `NavEntryDecorator` and pass `BackCardTransform` as `predictivePopTransitionSpec` of `NavDisplay`. `rememberBackCard { backStack.size }` follows the gesture through the navigation event dispatcher. `NavDisplay` keeps the back handler. Keep entry metadata maps stable (`remember` or a top-level `val`).
 - `FloatingNavBar`: tabs are `Triple(key, label, icon)`. The icon slot gets the content color.

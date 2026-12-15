@@ -24,11 +24,12 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 
 - `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
 - `ui/`: one file per component group. Tests in `ui/src/test/`, reference images in `ui/src/test/screenshots/`.
+- `ui/src/main/res/drawable-nodpi/kit_developer_avatar.webp`: developer avatar for `AboutDeveloperRow` (GitHub avatar, 256 px WebP, about 7 KB).
 - `tools/gen_color_schemes.py`: ported from velin. `SampleBrand.kt` (theme tests) and `TestBrand.kt` (ui tests) are generated from seed `#3D5A98` and match velin's `Color.kt`.
 
 ## Rules
 
-- Copy and merge from the apps. Do not invent new designs.
+- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow` and the license screens come from a mockup the owner approved.
 - Do not modify the apps from this repo.
 - itivio's bottom-card screen motion stays in itivio.
 - Screenshots: Robolectric SDK 35, `en-rGB-w412dp-h915dp-xhdpi`, NATIVE graphics, color distance 0.02. Each component has `light`, `dark` and `font200` images. After a UI change, record, inspect, then run `./gradlew build`.
