@@ -187,3 +187,5 @@ uv run tools/test_gen_color_schemes.py
 <h2 id="credits"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-credits.svg"><img src="assets/readme/light/h-credits.svg" alt="Credits"></picture></h2>
 
 The code is copied and merged from [light-sky](https://github.com/kacigaya/light-sky), [muzik](https://github.com/kacigaya/muzik), [velin](https://github.com/kacigaya/velin), [itivio](https://github.com/kacigaya/itivio) and [cirvue](https://github.com/kacigaya/cirvue). The text in kit and the README images use the [Allo](https://allo.joshpuckett.me/) typeface by Josh Puckett, under the SIL Open Font License 1.1 ([licenses/Allo-OFL.txt](licenses/Allo-OFL.txt)). The README icons are drawn for kit with the light-sky icon rules. The color generator uses [materialyoucolor](https://pypi.org/project/materialyoucolor/).
+
+The kit code is free software under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
