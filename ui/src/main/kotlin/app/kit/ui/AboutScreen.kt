@@ -54,7 +54,8 @@ import app.kit.theme.Space
 
 /**
  * The about screen: [appName], [version] text with an optional [action] beside it (such as a
- * "What's new" button), then [content], usually [SettingsGroup]s of [AboutLinkRow]s.
+ * "What's new" button), then [content], usually [SettingsGroup]s of [AboutLinkRow]s. [contentPadding] pads the list;
+ * add the height of a floating bar to its bottom so the last row can scroll above the bar.
  */
 @Composable
 fun AboutScreen(
@@ -66,9 +67,10 @@ fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
     content: LazyListScope.() -> Unit,
 ) {
-    KitScreen(title, backIcon, backLabel, onBack, modifier) {
+    KitScreen(title, backIcon, backLabel, onBack, modifier, contentPadding = contentPadding) {
         item(key = "about-app") {
             Column(Modifier.fillMaxWidth().padding(horizontal = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
                 Text(appName, style = MaterialTheme.typography.headlineSmall)
@@ -94,6 +96,7 @@ internal fun KitScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
     content: LazyListScope.() -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -111,7 +114,7 @@ internal fun KitScreen(
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = Space.ContentMaxWidth).fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
+                contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(Space.S24),
                 content = content,
             )

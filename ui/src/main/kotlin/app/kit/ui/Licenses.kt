@@ -3,6 +3,7 @@ package app.kit.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -40,8 +41,9 @@ fun LicensesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
 ) {
-    KitScreen(title, backIcon, backLabel, onBack, modifier, subtitle) {
+    KitScreen(title, backIcon, backLabel, onBack, modifier, subtitle, contentPadding) {
         items(groups, key = { it.license }) { group ->
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
@@ -81,8 +83,9 @@ fun LicenseTextScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
 ) {
-    KitScreen(title, backIcon, backLabel, onBack, modifier, subtitle) {
+    KitScreen(title, backIcon, backLabel, onBack, modifier, subtitle, contentPadding) {
         item(key = "license-text") {
             SelectionContainer {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S16)) {

@@ -13,7 +13,13 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -90,5 +96,28 @@ class BehaviorTest {
         val message = compose.onNodeWithTag("message").getBoundsInRoot()
         assertTrue("message height ${message.height}", message.height < 200.dp)
         assertEquals(message.bottom, compose.onNodeWithTag("below").getBoundsInRoot().top)
+    }
+
+    @Test
+    fun aboutScreenScrollsItsLastRowAboveTheBottomPadding() {
+        compose.setContent {
+            KitTheme(TestBrand, ThemeMode.Light, dynamicColor = false) {
+                AboutScreen(
+                    title = "About",
+                    appName = "App",
+                    version = "Version 1.0",
+                    backIcon = ColorPainter(Color.Black),
+                    backLabel = "Back",
+                    onBack = {},
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 200.dp),
+                ) {
+                    items(20) { Text("Row $it", Modifier.height(80.dp).testTag("row$it")) }
+                }
+            }
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(20)
+        val last = compose.onNodeWithTag("row19").getBoundsInRoot()
+        val root = compose.onRoot().getBoundsInRoot()
+        assertEquals(root.bottom - 200.dp, last.bottom)
     }
 }
