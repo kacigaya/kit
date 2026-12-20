@@ -58,7 +58,7 @@ internal fun releaseNotes(markdown: String): String = markdown.lines()
 /**
  * The update offer for [state]: the release notes, then the download progress, its failure, or the
  * verified download in [UpdateState.Ready] that waits for the installer. Shows nothing for
- * [UpdateState.None]. It can only be dismissed with its button while it downloads.
+ * [UpdateState.None]. It can only be dismissed with its button while it downloads or waits in Ready.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -80,7 +80,7 @@ fun UpdateDialog(
     val downloading = state as? UpdateState.Downloading
     val haptics = LocalHapticFeedback.current
     AlertDialog(
-        onDismissRequest = { if (downloading == null) onDismiss() },
+        onDismissRequest = { if (state is UpdateState.Available || state is UpdateState.Failed) onDismiss() },
         modifier = modifier,
         icon = { Icon(icon, null) },
         title = { Text(strings.title(update.version)) },

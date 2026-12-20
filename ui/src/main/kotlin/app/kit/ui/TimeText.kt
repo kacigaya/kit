@@ -98,10 +98,11 @@ internal fun dateStyleFor(instant: Instant, now: Instant, zone: ZoneId): DateSty
 /**
  * A short date for a list row: the time with [timeFormatter] on the same day, the month and day in
  * the same year, else the short date. Pass [rememberTimeFormatter] to follow the 12/24-hour setting.
+ * Do not pass a formatter whose pattern has `B`: java.time before Android 14 throws on it.
  */
 fun formatListDate(
     instant: Instant,
-    timeFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT),
+    timeFormatter: DateTimeFormatter,
     now: Instant = Instant.now(),
     zone: ZoneId = ZoneId.systemDefault(),
     locale: Locale = Locale.getDefault(),

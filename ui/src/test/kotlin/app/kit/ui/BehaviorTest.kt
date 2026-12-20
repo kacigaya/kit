@@ -125,6 +125,28 @@ class BehaviorTest {
     }
 
     @Test
+    fun licensesScreenShowsGroupsWithTheSameTitle() {
+        compose.setContent {
+            KitTheme(TestBrand, ThemeMode.Light, dynamicColor = false) {
+                LicensesScreen(
+                    title = "Licenses",
+                    groups = listOf(
+                        LicenseGroup("MIT License", listOf(LicenseEntry("a", "1.0"))),
+                        LicenseGroup("MIT License", listOf(LicenseEntry("b", "2.0"))),
+                    ),
+                    onOpen = { _, _ -> },
+                    openIcon = ColorPainter(Color.Black),
+                    backIcon = ColorPainter(Color.Black),
+                    backLabel = "Back",
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithText("a").assertIsDisplayed()
+        compose.onNodeWithText("b").assertIsDisplayed()
+    }
+
+    @Test
     fun languageRowOpensTheAppLanguageSettingAndSaysItFollowsTheDevice() {
         compose.setContent {
             LanguageRow(title = "Language", summary = { language, setForApp -> "$language $setForApp" })
