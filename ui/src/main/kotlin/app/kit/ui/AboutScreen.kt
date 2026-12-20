@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -119,6 +121,27 @@ internal fun KitScreen(
                 content = content,
             )
         }
+    }
+}
+
+/**
+ * The pages every app links from its about screen, for the repository at [repoUrl] and the
+ * installed [version] name: the release notes of `v<version>`, the issue tracker and `PRIVACY.md`
+ * on the `main` branch.
+ */
+class ProjectLinks(repoUrl: String, version: String) {
+    val source = repoUrl.trimEnd('/')
+    val release = "$source/releases/tag/v$version"
+    val issues = "$source/issues"
+    val privacy = "$source/blob/main/PRIVACY.md"
+}
+
+/** The "What's new" button for the `action` slot of [AboutScreen]. Open [ProjectLinks.release] in [onClick]. */
+@Composable
+fun AboutWhatsNewButton(label: String, openIcon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+        Icon(openIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Text(label, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
 }
 

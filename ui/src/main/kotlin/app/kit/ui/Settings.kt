@@ -1,5 +1,12 @@
 package app.kit.ui
 
+import android.app.LocaleManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,16 +22,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.kit.theme.Space
 import app.kit.theme.ThemeMode
 
@@ -165,4 +179,65 @@ fun ThemePicker(
             )
         }
     }
+}
+
+/** Whether the device has wallpaper colors (Android 12+). Without them, [DynamicColorRow] shows nothing. */
+@get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
+val dynamicColorAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/** Whether Android has a language setting for each app (Android 13+). Without it, [LanguageRow] shows nothing. */
+@get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
+val appLanguageAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+/**
+ * The dynamic color switch, [index] of [count] in its group: pass [checked] to `KitTheme(dynamicColor = ...)`.
+ * It shows nothing before Android 12, so count it only when [dynamicColorAvailable].
+ */
+@Composable
+fun DynamicColorRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    title: String,
+    summary: String,
+    modifier: Modifier = Modifier,
+    icon: Painter? = null,
+    index: Int = 0,
+    count: Int = 1,
+) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    SettingsRow(title, modifier, summary, icon, index, count, checked = checked, onCheckedChange = onCheckedChange)
+}
+
+/**
+ * The app language row, [index] of [count] in its group. It opens Android's language setting for this
+ * app, and does nothing on a device without that screen. [summary] gets the current language, named in
+ * that language, and whether the user set it for this app (else it follows the device). The app lists
+ * its locales with `generateLocaleConfig` or `android:localeConfig`. It shows nothing before Android 13,
+ * so count it only when [appLanguageAvailable].
+ */
+@Composable
+fun LanguageRow(
+    title: String,
+    summary: @Composable (language: String, setForApp: Boolean) -> String,
+    modifier: Modifier = Modifier,
+    icon: Painter? = null,
+    index: Int = 0,
+    count: Int = 1,
+) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val language = locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+    fun read() = context.getSystemService(LocaleManager::class.java)?.applicationLocales?.isEmpty == false
+    var setForApp by remember { mutableStateOf(read()) }
+    LifecycleResumeEffect(Unit) {
+        setForApp = read()
+        onPauseOrDispose {}
+    }
+    SettingsRow(title, modifier, summary(language, setForApp), icon, index, count, onClick = {
+        try {
+            context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+        } catch (_: ActivityNotFoundException) {
+        }
+    })
 }

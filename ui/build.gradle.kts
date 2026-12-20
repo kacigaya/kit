@@ -34,7 +34,9 @@ android {
 
 dependencies {
     api(project(":theme"))
+    implementation(libs.androidx.core)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigationevent.compose)
 
     testImplementation(libs.junit)
