@@ -43,7 +43,7 @@ class TimeTextTest {
         assertEquals(DateStyle.Time, dateStyleFor(Instant.parse("2026-11-07T23:30:00Z"), now, zone))
         assertEquals(DateStyle.MonthDay, dateStyleFor(Instant.parse("2026-11-07T22:30:00Z"), now, zone))
         assertEquals(DateStyle.Date, dateStyleFor(Instant.parse("2025-12-31T12:00:00Z"), now, zone))
-        assertEquals("Nov 7", formatListDate(Instant.parse("2026-11-07T12:00:00Z"), now = now, zone = zone, locale = Locale.US))
+        assertEquals("Nov 7", formatListDate(Instant.parse("2026-11-07T12:00:00Z"), DateTimeFormatter.ofPattern("HH:mm", Locale.US), now = now, zone = zone, locale = Locale.US))
     }
 
     @Test
