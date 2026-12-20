@@ -44,7 +44,7 @@ fun LicensesScreen(
     contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
 ) {
     KitScreen(title, backIcon, backLabel, onBack, modifier, subtitle, contentPadding) {
-        items(groups, key = { it.license }) { group ->
+        items(groups) { group ->
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
                     buildAnnotatedString {
