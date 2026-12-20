@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -195,6 +194,16 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
+    fun appearanceSettings() = capture("appearance-settings") {
+        val dot = rememberVectorPainter(Dot)
+        SettingsGroup(title = "Appearance") {
+            ThemePicker(ThemeMode.System, {}, title = "Theme", label = { it.name }, icon = { dot }, index = 0, count = 3)
+            DynamicColorRow(true, {}, title = "Dynamic color", summary = "Colors from your wallpaper", icon = dot, index = 1, count = 3)
+            LanguageRow(title = "Language", summary = { language, _ -> "$language · follows the device" }, icon = dot, index = 2, count = 3)
+        }
+    }
+
+    @Test
     fun sectionTitle() = capture("section-title") { SectionTitle("Appearance") }
 
     @Test
@@ -216,12 +225,14 @@ class ScreenshotTest(private val variant: String) {
             backIcon = dot,
             backLabel = "Back",
             onBack = {},
-            action = { FilledTonalButton({}) { Text("What's new") } },
+            action = { AboutWhatsNewButton("What's new", dot, {}) },
         ) {
             item {
                 SettingsGroup(title = "Credits") {
-                    AboutLinkRow("Source code", "github.com/kacigaya/kit", dot, {}, index = 0, count = 2)
-                    AboutLinkRow("Allo", "SIL Open Font License 1.1", dot, {}, icon = dot, index = 1, count = 2)
+                    AboutLinkRow("Source code", "github.com/kacigaya/kit", dot, {}, index = 0, count = 4)
+                    AboutLinkRow("Report an issue", "github.com/kacigaya/kit/issues", dot, {}, index = 1, count = 4)
+                    AboutLinkRow("Privacy", "What the app stores and sends", dot, {}, index = 2, count = 4)
+                    AboutLinkRow("Allo", "SIL Open Font License 1.1", dot, {}, icon = dot, index = 3, count = 4)
                 }
             }
         }

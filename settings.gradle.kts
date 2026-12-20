@@ -18,3 +18,4 @@ rootProject.name = "kit"
 
 include(":theme")
 include(":ui")
+include(":update")

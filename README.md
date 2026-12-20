@@ -16,6 +16,7 @@ The shared Jetpack Compose design system of light-sky, muzik, velin, itivio and 
 
 - `:theme` (`app.kit:theme`): `KitTheme`, `KitBrand`, `ThemeMode`, Allo typography, tokens.
 - `:ui` (`app.kit:ui`, depends on `:theme`): stateless components.
+- `:update` (`app.kit:update`, depends on `:ui`, optional): the in-app update check for apps that publish their APK on GitHub releases.
 
 <h2 id="features"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-features.svg"><img src="assets/readme/light/h-features.svg" alt="Features"></picture></h2>
 
@@ -36,6 +37,7 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 | `FloatingNavBar` | <img src="ui/src/test/screenshots/floating-nav-bar-light.png" width="320" alt="FloatingNavBar, light theme"> | <img src="ui/src/test/screenshots/floating-nav-bar-dark.png" width="320" alt="FloatingNavBar, dark theme"> |
 | `SettingsGroup`, `SettingsRow` | <img src="ui/src/test/screenshots/settings-light.png" width="320" alt="SettingsGroup and SettingsRow, light theme"> | <img src="ui/src/test/screenshots/settings-dark.png" width="320" alt="SettingsGroup and SettingsRow, dark theme"> |
 | `ThemePicker` | <img src="ui/src/test/screenshots/theme-picker-light.png" width="320" alt="ThemePicker, light theme"> | <img src="ui/src/test/screenshots/theme-picker-dark.png" width="320" alt="ThemePicker, dark theme"> |
+| `DynamicColorRow`, `LanguageRow` | <img src="ui/src/test/screenshots/appearance-settings-light.png" width="320" alt="ThemePicker, DynamicColorRow and LanguageRow, light theme"> | <img src="ui/src/test/screenshots/appearance-settings-dark.png" width="320" alt="ThemePicker, DynamicColorRow and LanguageRow, dark theme"> |
 | `ChoiceButtons` | <img src="ui/src/test/screenshots/choice-buttons-light.png" width="320" alt="ChoiceButtons, light theme"> | <img src="ui/src/test/screenshots/choice-buttons-dark.png" width="320" alt="ChoiceButtons, dark theme"> |
 | `StatusMessage` | <img src="ui/src/test/screenshots/status-message-light.png" width="320" alt="StatusMessage, light theme"> | <img src="ui/src/test/screenshots/status-message-dark.png" width="320" alt="StatusMessage, dark theme"> |
 | `Skeleton`, `Bone` | <img src="ui/src/test/screenshots/skeleton-light.png" width="320" alt="Skeleton and Bone, light theme"> | <img src="ui/src/test/screenshots/skeleton-dark.png" width="320" alt="Skeleton and Bone, dark theme"> |
@@ -58,6 +60,7 @@ includeBuild("kit") {
     dependencySubstitution {
         substitute(module("app.kit:theme")).using(project(":theme"))
         substitute(module("app.kit:ui")).using(project(":ui"))
+        substitute(module("app.kit:update")).using(project(":update"))
     }
 }
 ```
@@ -67,6 +70,7 @@ includeBuild("kit") {
 ```kotlin
 dependencies {
     implementation("app.kit:ui")
+    implementation("app.kit:update") // only for the in-app update check
 }
 ```
 
@@ -97,6 +101,7 @@ KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() 
 - On API 31+ with `dynamicColor = true`, it uses dynamic color. Otherwise it uses the brand schemes for the system contrast level (API 34+ listens for changes).
 - `ThemeMode` is `System`, `Light` or `Dark`. There is no AMOLED mode.
 - `KitBrand.rond` sets the Allo `ROND` axis (0 to 100, default 50).
+- `setAppNightMode(context, themeMode)` saves the choice as the app's night mode in Android 12+ (from velin). The splash screen, the window background and WebView content then follow it, also at the next launch. Call it once at startup and when the setting changes. Do not call it for a screen that is always dark.
 
 ### Typography
 
@@ -130,18 +135,58 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | `Skeleton`, `Bone`, `TextBone` | light-sky, itivio, muzik |
 | `StatusMessage`, `LoadingPane` | velin, muzik, itivio |
 | `SettingsGroup`, `SettingsRow`, `SectionTitle`, `IconTile` | velin, muzik, itivio |
+| `DynamicColorRow`, `LanguageRow` | light-sky, velin (dynamic color), itivio (language) |
 | `ChoiceButtons`, `Choice`, `ThemePicker` | itivio, velin |
-| `AboutScreen`, `AboutLinkRow`, `AboutDeveloperRow` | velin, itivio (`AboutDeveloperRow`: new, approved mockup) |
+| `AboutScreen`, `AboutLinkRow`, `AboutDeveloperRow`, `AboutWhatsNewButton`, `ProjectLinks` | velin, itivio (`AboutDeveloperRow`: new, approved mockup) |
 | `LicensesScreen`, `LicenseTextScreen`, `LicenseGroup`, `LicenseEntry` | new (approved mockup) |
+| `openLink` | velin, muzik, cirvue |
+| `rememberTimeFormatter`, `dayGroup`, `DayGroup`, `formatListDate` | itivio, velin, light-sky |
+
+`ProjectLinks(repoUrl, version)` gives the pages every About screen links: `release` (`<repo>/releases/tag/v<version>`), `issues`, and `privacy` (`PRIVACY.md` on `main`). Pass `BuildConfig.VERSION_NAME` as `version`; the tag must match it. Put `AboutWhatsNewButton` in the `action` slot of `AboutScreen` to open `release`, and show `issues` and `privacy` as `AboutLinkRow`s.
 
 `AboutDeveloperRow` shows the developer avatar that kit bundles as `kit_developer_avatar`, so apps make no network request. The app passes the name and summary. `LicensesScreen` and `LicenseTextScreen` use the same top bar as `AboutScreen`, and the app passes the groups and reads each license text from its own resources. All three take `contentPadding` for the list (default: `Space.ScreenMargin` at the sides, 8 dp at the top and bottom). An app with a floating bar adds the bar height to the bottom, so the last row can scroll above the bar.
 
+- `openLink(context, uri)` opens only `https`, `http`, `mailto` and `tel` links, as a browsable intent. It drops `intent:`, `file:`, `content:` and other schemes, and returns false when it drops the link or no app handles it. Use it for every link that comes from outside the app.
+- `rememberTimeFormatter()` formats clock times in the current locale and follows the system 12/24-hour setting while the app runs. `formatListDate` shows the time today, the month and day this year, else the short date. `dayGroup` returns `Today`, `Yesterday` or `Earlier` for list headings; the app passes the words.
 - `BackCard`: put `BackCardPage` in a `NavEntryDecorator` and pass `BackCardTransform` as `predictivePopTransitionSpec` of `NavDisplay`. `rememberBackCard { backStack.size }` follows the gesture through the navigation event dispatcher. `NavDisplay` keeps the back handler. Keep entry metadata maps stable (`remember` or a top-level `val`).
 - `FloatingNavBar`: tabs are `Triple(key, label, icon)`. The icon slot gets the content color.
 - `Skeleton` pulses every 900 ms. It stops while system animations are off and follows changes to that setting.
 - `StatusMessage` and `LoadingPane` take the full width and the height that `modifier` sets. Pass `Modifier.fillMaxSize()` for a full pane; pass nothing for an inline message. `StatusMessage` scrolls when its content is taller than its height.
 - `SettingsRow` dims to 38 % when `enabled = false`, in every mode.
+- `DynamicColorRow` shows nothing before Android 12 and `LanguageRow` before Android 13. Count them in the group only when `dynamicColorAvailable` or `appLanguageAvailable` is true. The app stores the dynamic color value and passes it to `KitTheme`.
+- `LanguageRow` opens the Android language setting of the app. Its `summary` gets the language name and whether the user set it for the app. The app lists its locales with `generateLocaleConfig` or `android:localeConfig`.
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
+
+### Update check (`:update`)
+
+Ported from muzik. It reads the GitHub releases of the app, downloads the APK of a newer release, checks it, and opens the system installer.
+
+```kotlin
+val updates = UpdateController(
+    context = application,
+    scope = viewModelScope,
+    source = UpdateSource("kacigaya", "muzik", userAgent = "Muzik/${BuildConfig.VERSION_NAME}") { "muzik-$it.apk" },
+    currentVersion = BuildConfig.VERSION_NAME,
+)
+updates.check()                  // at launch: at most once in 24 hours
+updates.check(force = true)      // from the Check button
+UpdateDialog(state, strings, icon, onUpdate = updates::install, onDismiss = updates::dismiss)
+UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ...)
+```
+
+- `UpdateSource.apkName` gives the APK asset name of a version, and `sumsName` the checksum file (default `SHA256SUMS.txt`, `sha256sum` format). Tags are `v<version>`, optionally with `-alpha.N`, `-beta.N` or `-rc.N`. A stable install is offered stable releases only.
+- The app's `versionName` must use the tag format: `X.Y.Z`, optionally with `-alpha.N`, `-beta.N` or `-rc.N`. Other names, such as `1.2` or `1.2.0-debug`, never get an update offer. The check still reports success.
+- Checks:
+  - Asset URLs must be `github.com/<owner>/<repo>/releases/download/<tag>/<name>`.
+  - Redirects go only to GitHub's asset hosts over HTTPS.
+  - The APK is at most 200 MB, and its SHA-256 must match the checksum file.
+  - The package name must match, and the version code must be higher.
+  - Android refuses an APK signed with another key.
+- After the download, the dialog stays open in the `Ready` state with an install button, because Android 10+ does not open the installer from the background. `UpdateController.install()` opens it again, or downloads again if the file is gone, and `dismiss()` deletes the file. A forced `check()` still runs in this state.
+- The module adds the `INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions and the FileProvider `${applicationId}.kit.updates` to the app manifest. It uses `HttpURLConnection`, so it adds no HTTP library.
+- Create one `UpdateController` per app, for example in the `Application` or one activity-scoped ViewModel. The first controller in a process deletes the downloads in `cacheDir/kit-updates` that an earlier run left. The scope only sets the lifetime; state changes run on the main thread.
+- It stores the time of the last successful check in the `kit_updates` preferences, so a failed check does not delay the next one. The app owns the setting that turns automatic checks off: if it is off, do not call `check()` at launch.
+- An app that adds the module makes requests to the GitHub API, so add a line to the app's privacy notes. Do not add the module to a build for F-Droid or Google Play. Use a product flavor without it.
 
 <h2 id="rules"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-rules.svg"><img src="assets/readme/light/h-rules.svg" alt="Rules"></picture></h2>
 
@@ -149,7 +194,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `modifier: Modifier = Modifier` is the first optional parameter.
 - Icons are a `Painter` from the app, usually `painterResource(R.drawable.ic_name)`.
 - kit has no string resources. Apps pass every text.
-- kit has no DataStore, ViewModel or route types.
+- kit has no DataStore, ViewModel or route types. Exception: `:update` keeps its check time in SharedPreferences and runs its work in the scope the app passes.
 - Colors come from `MaterialTheme.colorScheme`, text from `MaterialTheme.typography`, spacing from `Space`.
 - Motion uses `MaterialTheme.motionScheme` specs only. Exceptions: gesture-seeked transitions (`BackCard`) and infinite loops (`Skeleton`, `StatusMessage`).
 - `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` only where material3 1.5.0 needs it (`LoadingIndicator`, `MaterialShapes`).
@@ -179,7 +224,7 @@ uv run tools/test_gen_color_schemes.py
 <details>
 <summary><b>Tests</b></summary>
 
-- `./gradlew build` compiles both modules, runs lint, the unit tests, and the screenshot tests. The screenshot tests use Robolectric and Roborazzi, and compare each component in light, dark and 200 % font scale with the images in `ui/src/test/screenshots/`. To record new images after an intended change, add `-Proborazzi.test.record=true` to `./gradlew :ui:testDebugUnitTest`.
+- `./gradlew build` compiles all modules, runs lint, the unit tests, and the screenshot tests. The screenshot tests use Robolectric and Roborazzi, and compare each component in light, dark and 200 % font scale with the images in `ui/src/test/screenshots/` and `update/src/test/screenshots/`. To record new images after an intended change, add `-Proborazzi.test.record=true` to `./gradlew :ui:testDebugUnitTest :update:testDebugUnitTest`.
 - `uv run tools/test_gen_color_schemes.py` checks the color generator: a round trip for seed `#3D5A98`, the package rules and name checks.
 
 </details>
