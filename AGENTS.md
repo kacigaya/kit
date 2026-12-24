@@ -23,7 +23,7 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 
 ## Layout
 
-- `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
+- `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` and `res/values-v36/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
 - `ui/`: one file per component group. Tests in `ui/src/test/`, reference images in `ui/src/test/screenshots/`.
 - `update/`: `GitHubUpdates.kt` (`UpdateSource`, release parsing, verified download over `HttpURLConnection`), `UpdateController.kt` (state, 24 h interval), `UpdateDialog.kt` (`UpdateDialog`, `UpdateCheckRow`), manifest with the install permission and FileProvider. Ported from muzik's `Updates.kt`, `UpdateModel.kt` and `UpdateDialog.kt`. `TestBrand.kt` is a generated copy of the ui one.
 - `ui/src/main/res/drawable-nodpi/kit_developer_avatar.webp`: developer avatar for `AboutDeveloperRow` (GitHub avatar, 256 px WebP, about 7 KB).

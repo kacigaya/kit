@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Popup
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -44,4 +46,17 @@ class SystemDarkeningTest {
         compose.runOnUiThread { setAppNightMode(compose.activity, ThemeMode.System) }
         assertEquals(listOf(0, 0, 0), darkeningOfEachWindow())
     }
+
+    private fun activityIsMarkedLight(): Boolean {
+        compose.runOnUiThread { setAppNightMode(compose.activity, ThemeMode.Light) }
+        val values = compose.activity.obtainStyledAttributes(intArrayOf(android.R.attr.isLightTheme))
+        return values.getBoolean(0, false).also { values.recycle() }
+    }
+
+    @Test
+    fun activityStaysMarkedLightBeforeAndroid16() = assertTrue(activityIsMarkedLight())
+
+    @Test
+    @Config(sdk = [36])
+    fun activityIsNotMarkedLightFromAndroid16() = assertFalse(activityIsMarkedLight())
 }

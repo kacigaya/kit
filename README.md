@@ -102,8 +102,8 @@ KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() 
 - `ThemeMode` is `System`, `Light` or `Dark`. There is no AMOLED mode.
 - `KitBrand.rond` sets the Allo `ROND` axis (0 to 100, default 50).
 - `setAppNightMode(context, themeMode)` saves the choice as the app's night mode in Android 12+ (from velin). The splash screen, the window background and WebView content then follow it, also at the next launch. Call it in `onCreate` with the activity, and when the setting changes. Do not call it for a screen that is always dark.
-- With an activity, `setAppNightMode` also stops Android from darkening its windows, dialogs and menus. If not, a phone in dark mode with "Expanded dark theme" (Android 16+) or a forced dark mode inverts the Light theme. Call it before the window attaches. A call from a composition, such as in a `LaunchedEffect`, is too late.
-- The activity theme is then not marked as light. The text selection toolbar of Android is dark, and a `WebView` reports a dark color scheme. Create a `WebView` with `ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)` to follow the choice.
+- With an activity, `setAppNightMode` also stops Android from darkening its windows, dialogs and menus. If not, a phone in dark mode with "Expanded dark theme" (Android 16+) or a forced dark mode inverts the Light theme. Call it before the window attaches: a call from a composition, such as in a `LaunchedEffect`, is too late. Call it after `setTheme` and `installSplashScreen`, which can undo it.
+- On Android 16+ the activity theme is then not marked as light. The text selection toolbar is dark, and a `WebView` reports a dark color scheme. Create a `WebView` with `ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)` to follow the choice.
 
 ### Typography
 

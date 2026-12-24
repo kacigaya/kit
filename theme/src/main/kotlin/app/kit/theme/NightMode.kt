@@ -13,9 +13,10 @@ import android.os.Build
  * With an activity, it also stops Android from darkening its windows, dialogs and menus. A phone in
  * dark mode with "Expanded dark theme" (Android 16+) or a forced dark mode inverts each window that
  * has a light theme, so the Light choice showed dark. Call it before the window attaches: a later
- * call, such as from a composition, can leave the window dark.
+ * call, such as from a composition, can leave the window dark. Call it after `setTheme` and
+ * `installSplashScreen`, which can undo it.
  *
- * The activity theme is then not marked as light. The text selection toolbar of Android is dark, and
+ * On Android 16+ the activity theme is then not marked as light. The text selection toolbar is dark, and
  * a WebView reports a dark color scheme. Create a WebView with
  * `ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)` to follow the choice.
  */
