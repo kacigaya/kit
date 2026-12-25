@@ -183,6 +183,14 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
+    fun settingsRowsWithPlainIcons() = capture("settings-plain-icons") {
+        SettingsGroup {
+            SettingsRow("Language", icon = rememberVectorPainter(Dot), index = 0, count = 2, plainIcon = true, onClick = {})
+            SettingsRow("Offline mode", summary = "Watch without a connection", icon = rememberVectorPainter(Dot), index = 1, count = 2, enabled = false, plainIcon = true, checked = true, onCheckedChange = {})
+        }
+    }
+
+    @Test
     fun choiceButtons() = capture("choice-buttons") {
         val dot = rememberVectorPainter(Dot)
         ChoiceButtons(listOf(Choice("Walk", dot), Choice("Bike", dot), Choice("Car", dot)), selected = 1, onSelect = {})

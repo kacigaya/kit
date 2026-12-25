@@ -50,12 +50,12 @@ kit is on [Maven Central](https://central.sonatype.com/artifact/io.github.kaciga
 
 ```kotlin
 dependencies {
-    implementation("io.github.kacigaya:kit-ui:0.1.0")
-    implementation("io.github.kacigaya:kit-update:0.1.0") // only for the in-app update check
+    implementation("io.github.kacigaya:kit-ui:0.2.0")
+    implementation("io.github.kacigaya:kit-update:0.2.0") // only for the in-app update check
 }
 ```
 
-Before 1.0.0, a minor version can break the API.
+Before 1.0.0, a minor version can break the API. Use the same version for all kit modules.
 
 Requirements for the app:
 - `compileSdk` android-37.2 (`release(37) { minorApiLevel = 2 }`), because Compose UI 1.13 needs 37.1 or later. `minSdk` is 26 or later.
@@ -161,7 +161,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `FloatingNavBar`: tabs are `Triple(key, label, icon)`. The icon slot gets the content color.
 - `Skeleton` pulses every 900 ms. It stops while system animations are off and follows changes to that setting.
 - `StatusMessage` and `LoadingPane` take the full width and the height that `modifier` sets. Pass `Modifier.fillMaxSize()` for a full pane; pass nothing for an inline message. `StatusMessage` scrolls when its content is taller than its height.
-- `SettingsRow` dims to 38 % when `enabled = false`, in every mode.
+- `SettingsRow` dims to 38 % when `enabled = false`, in every mode. With `plainIcon = true`, the icon has no tile.
 - `DynamicColorRow` shows nothing before Android 12 and `LanguageRow` before Android 13. Count them in the group only when `dynamicColorAvailable` or `appLanguageAvailable` is true. The app stores the dynamic color value and passes it to `KitTheme`.
 - `LanguageRow` opens the Android language setting of the app. Its `summary` gets the language name and whether the user set it for the app. The app lists its locales with `generateLocaleConfig` or `android:localeConfig`.
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
