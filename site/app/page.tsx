@@ -277,10 +277,10 @@ export default function Home() {
               <Notes items={c.updateNotes} />
               <div className="stage tall">
                 <Picture
-                  light="shots/update-dialog-available-light.png"
-                  dark="shots/update-dialog-available-dark.png"
-                  alt="A dialog that offers version 1.1.0 with its release notes, and the buttons Later and Update"
-                  {...pngSize("update-dialog-available-light.png")}
+                  light="shots/update-sheet-available-light.png"
+                  dark="shots/update-sheet-available-dark.png"
+                  alt="A sheet that offers version 1.1.0 with its release notes, and the buttons Update and Later"
+                  {...pngSize("update-sheet-available-light.png")}
                   lazy
                 />
               </div>

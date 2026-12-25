@@ -19,7 +19,7 @@ test("every component on the page is in kit's public API", () => {
 
 test("the code samples use only parameters that kit has", () => {
   const calls = [...c.entries.map((e) => e.code), c.theme, c.updateCode].join("\n");
-  for (const fn of ["SettingsRow", "ThemePicker", "DynamicColorRow", "ChoiceButtons", "FloatingNavBar", "AboutScreen", "AboutLinkRow", "LicensesScreen", "StatusMessage", "Skeleton", "KitTheme", "UpdateController", "UpdateDialog"]) {
+  for (const fn of ["SettingsRow", "ThemePicker", "DynamicColorRow", "ChoiceButtons", "FloatingNavBar", "AboutScreen", "AboutLinkRow", "LicensesScreen", "StatusMessage", "Skeleton", "KitTheme", "UpdateController", "UpdateSheet"]) {
     const signature = api.match(new RegExp(`\\b${fn}\\((.*)\\);`))?.[1];
     assert.ok(signature, `${fn} is not in the API`);
     const blocks = [...calls.matchAll(new RegExp(`^( *)(?:val \\w+ = )?${fn}\\(\\n((?:\\1    .*\\n)+)`, "gm"))];
@@ -46,7 +46,7 @@ test("every image exists in both themes", () => {
     ...c.entries.flatMap((e) => e.shots.map((s) => [`shots/${s.file}`, "png"])),
     ...c.apps.map((a) => [`apps/${a.file}`, "jpg"]),
     ["apps/muzik-settings", "jpg"],
-    ["shots/update-dialog-available", "png"],
+    ["shots/update-sheet-available", "png"],
   ];
   for (const [f, ext] of files) for (const t of ["light", "dark"]) assert.ok(existsSync(new URL(`../public/${f}-${t}.${ext}`, import.meta.url)), `${f}-${t}.${ext}`);
 });

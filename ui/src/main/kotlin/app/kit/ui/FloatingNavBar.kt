@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +39,8 @@ import app.kit.theme.Space
 /**
  * A floating toolbar of tabs, each a (key, label, icon) triple. The selected tab widens and shows
  * its label. The icon slot gets the tab's content color; pass the filled icon for the selected tab.
+ * With [scrollBehavior], the bar leaves the screen on scroll down and returns on scroll up. Pass the
+ * same behavior to `Modifier.nestedScroll` of the content.
  */
 @Composable
 fun <K> FloatingNavBar(
@@ -45,11 +48,13 @@ fun <K> FloatingNavBar(
     selected: K?,
     onSelect: (K) -> Unit,
     modifier: Modifier = Modifier,
+    scrollBehavior: FloatingToolbarScrollBehavior? = null,
 ) {
     HorizontalFloatingToolbar(
         expanded = true,
         modifier = modifier.selectableGroup(),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
+        scrollBehavior = scrollBehavior,
         expandedShadowElevation = 3.dp,
     ) {
         val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()

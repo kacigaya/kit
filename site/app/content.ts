@@ -61,7 +61,7 @@ export const entries: Entry[] = [
     title: "Settings rows",
     names: ["SettingsGroup", "SettingsRow", "SectionTitle", "IconTile"],
     text: "A titled group of rows. With `onCheckedChange`, the whole row is a switch. With `onClick`, it is a button. With neither, it only shows information.",
-    notes: ["Give each row its `index` and the number of rows in the group. They set the corner shapes.", "For icons without a tile, pass `plainIcon = true`."],
+    notes: ["Give each row its `index` and the number of rows in the group. They set the corner shapes.", "The icon has no tile. For a tile, pass `plainIcon = false`."],
     code: `SettingsGroup(title = "General") {
     SettingsRow(
         title = "Language",
@@ -82,8 +82,8 @@ export const entries: Entry[] = [
     )
 }`,
     shots: [
-      { file: "settings", alt: "A settings group with a button row, a switch row, an information row and a disabled row" },
-      { file: "settings-plain-icons", alt: "Two settings rows with plain icons" },
+      { file: "settings", alt: "A settings group with a button row, a switch that is on, a switch that is off and a disabled row" },
+      { file: "settings-icon-tiles", alt: "Three settings rows, two of them with an icon on a tile" },
     ],
   },
   {
@@ -129,6 +129,7 @@ export const entries: Entry[] = [
     title: "Floating navigation bar",
     names: ["FloatingNavBar"],
     text: "A floating toolbar of tabs. The selected tab widens and shows its label. Each tab is a key, a label and an icon.",
+    notes: ["To hide the bar on scroll, pass the same `scrollBehavior` to the bar and to `Modifier.nestedScroll` of the content."],
     code: `FloatingNavBar(
     tabs = listOf(
         Triple(Tab.Now, "Now") { Icon(nowIcon, contentDescription = null) },
@@ -142,8 +143,8 @@ export const entries: Entry[] = [
   {
     id: "about",
     title: "About screen",
-    names: ["AboutScreen", "AboutLinkRow", "AboutDeveloperRow", "AboutWhatsNewButton", "ProjectLinks"],
-    text: "The app name, its version, and groups of links. `ProjectLinks` builds the addresses of the release notes, the issues and the privacy policy from your GitHub repository.",
+    names: ["AboutScreen", "AboutLinkRow", "AboutDeveloperRow", "AboutWhatsNewButton", "AboutMenu", "ProjectLinks"],
+    text: "The app icon, its name and version, and groups of links. `ProjectLinks` builds the addresses of the release notes, the issues and the privacy policy from your GitHub repository.",
     code: `val links = ProjectLinks("https://github.com/example/app", versionName)
 
 AboutScreen(
@@ -153,6 +154,10 @@ AboutScreen(
     backIcon = backIcon,
     backLabel = "Back",
     onBack = onBack,
+    appIcon = appIcon,
+    action = {
+        AboutWhatsNewButton("What's new", newIcon, onClick = { openLink(context, links.release) })
+    },
 ) {
     item {
         SettingsGroup(title = "Credits") {
@@ -165,19 +170,21 @@ AboutScreen(
         }
     }
 }`,
-    shots: [{ file: "about-screen", alt: "An About screen with the version, a What's new button and a group of links", tall: true }],
+    shots: [{ file: "about-screen", alt: "An About screen with the app icon, the version, a What's new button with a menu and a group of links", tall: true }],
   },
   {
     id: "licenses",
     title: "Licenses",
-    names: ["LicensesScreen", "LicenseTextScreen", "LicenseGroup", "LicenseEntry"],
+    names: ["LicensesScreen", "LicenseTextScreen", "LicenseGroup", "LicenseEntry", "LicenseSearch", "LicenseDetails"],
     text: "The open-source components of your app, grouped by license. A second screen shows the text of one license. Your app passes the list and the texts.",
+    notes: ["`LicenseSearch` adds a search field for components and licenses.", "With `LicenseDetails`, a row opens in place and shows what the license allows."],
     code: `LicensesScreen(
     title = "Licenses",
     groups = listOf(
         LicenseGroup(
             license = "Apache License 2.0",
             entries = listOf(LicenseEntry("Room", "2.8.5")),
+            summary = "You can use, change and share it.",
         ),
     ),
     onOpen = { group, entry -> openLicense(group, entry) },
@@ -185,8 +192,9 @@ AboutScreen(
     backIcon = backIcon,
     backLabel = "Back",
     onBack = onBack,
+    details = LicenseDetails(expandIcon, readLabel = "Read license"),
 )`,
-    shots: [{ file: "licenses-screen", alt: "A list of open-source components in three license groups", tall: true }],
+    shots: [{ file: "licenses-screen", alt: "A search field above open-source components in license groups, with one row open", tall: true }],
   },
   {
     id: "back",
@@ -233,6 +241,7 @@ NavDisplay(
     title: "Empty and error states",
     names: ["StatusMessage"],
     text: "A title, an explanation and one action, for empty, error and offline screens. It scrolls when the text does not fit.",
+    notes: ["While `actionLoading` is true, the button shows a loading indicator."],
     code: `StatusMessage(
     title = "No connection",
     modifier = Modifier.fillMaxSize(),
@@ -265,16 +274,19 @@ export const updateCode = `val updates = UpdateController(
 
 updates.check()
 
-UpdateDialog(
+UpdateSheet(
     state = state,
+    visible = visible,
     strings = strings,
     icon = icon,
     onUpdate = updates::install,
-    onDismiss = updates::dismiss,
+    onCancel = updates::cancel,
+    onHide = updates::hide,
 )`;
 
 export const updateNotes = [
   "It checks GitHub at most once in 24 hours, and at once with `check(force = true)`.",
+  "The user can hide the sheet. The download continues, and `UpdateCheckRow` shows its progress.",
   "Before it opens the Android installer, it compares the file with `SHA256SUMS.txt` from the release, and checks the package name and the version.",
   "It adds the `INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions. Do not add it to a Google Play or F-Droid build.",
 ];

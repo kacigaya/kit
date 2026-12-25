@@ -18,7 +18,7 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * What [UpdateDialog] shows: nothing, a newer release, its download, a verified download in [Ready.file]
+ * What [UpdateSheet] and [UpdateCheckRow] show: nothing, a newer release, its download, a verified download in [Ready.file]
  * that the installer has not opened yet, or a failed download.
  */
 sealed interface UpdateState {
@@ -55,6 +55,10 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
         preferences.getLong("succeeded", 0).let { if (it > 0) LastCheck.Done(it) else LastCheck.Never },
     )
     val lastCheck: StateFlow<LastCheck> = _lastCheck.asStateFlow()
+    private val _visible = MutableStateFlow(false)
+
+    /** Whether to show [UpdateSheet]. A found release shows it. [hide] and [show] change it, and the state stays. */
+    val visible: StateFlow<Boolean> = _visible.asStateFlow()
     private var job: Job? = null
 
     @VisibleForTesting internal var latestUpdate: suspend () -> AppUpdate? = { updates.latest(currentVersion) }
@@ -71,6 +75,7 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
     /**
      * Checks for a newer release, unless a check succeeded in the last [UPDATE_CHECK_INTERVAL_MS] and [force] is false.
      * It does nothing while a download is running. A verified download in [UpdateState.Ready] stays ready.
+     * It offers a hidden release again.
      */
     fun check(now: Long = System.currentTimeMillis(), force: Boolean = false) {
         if (_lastCheck.value == LastCheck.Checking) return
@@ -89,13 +94,19 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
             }
             preferences.edit { putLong("succeeded", now) }
             _lastCheck.value = LastCheck.Done(now)
-            if (update != null && _state.value == UpdateState.None) _state.value = UpdateState.Available(update)
+            val offered = _state.value
+            val free = offered == UpdateState.None ||
+                !_visible.value && (offered is UpdateState.Available || offered is UpdateState.Failed)
+            if (update != null && free) {
+                _state.value = UpdateState.Available(update)
+                _visible.value = true
+            }
         }
     }
 
     /**
-     * Downloads the offered release, then opens the system installer. A verified download waits in [UpdateState.Ready]
-     * and opens the installer again on each call, or downloads again if its file is gone. The installer may not open from the background.
+     * Downloads the offered release, then opens the system installer, unless the user hid the sheet.
+     * A verified download waits in [UpdateState.Ready] and opens the installer again on each call, or downloads again if its file is gone. The installer may not open from the background.
      */
     fun install() {
         val update = when (val state = _state.value) {
@@ -124,7 +135,7 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
                 ensureActive()
                 _state.value = UpdateState.Ready(update, file)
                 pending = null
-                open(file)
+                if (_visible.value) open(file)
             } catch (cause: CancellationException) {
                 throw cause
             } catch (cause: Exception) {
@@ -137,9 +148,27 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
         }
     }
 
-    /** Hides the offer, cancels a running download and deletes a verified download. */
+    /** Shows the sheet again, such as from [UpdateCheckRow]. */
+    fun show() {
+        _visible.value = _state.value != UpdateState.None
+    }
+
+    /** Hides the sheet. A running download continues, and a verified download waits in [UpdateState.Ready]. */
+    fun hide() {
+        _visible.value = false
+    }
+
+    /** Cancels a running download and offers the release again. */
+    fun cancel() {
+        val downloading = _state.value as? UpdateState.Downloading ?: return
+        job?.cancel()
+        _state.value = UpdateState.Available(downloading.update)
+    }
+
+    /** Drops the offer, cancels a running download and deletes a verified download. */
     fun dismiss() {
         job?.cancel()
+        _visible.value = false
         (_state.value as? UpdateState.Ready)?.file?.delete()
         _state.value = UpdateState.None
     }
