@@ -47,6 +47,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -105,7 +106,7 @@ internal fun KitScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(title, Modifier.semantics { heading() }) },
+                title = { Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold) },
                 subtitle = subtitle?.let { { Text(it) } },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(backIcon, backLabel) } },
                 scrollBehavior = scrollBehavior,
