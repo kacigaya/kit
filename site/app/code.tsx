@@ -1,28 +1,23 @@
-"use client";
+import { CopyButton } from "./copy";
+import { highlight } from "./highlight";
 
-import { useState } from "react";
-
-export function Code({ code, label }: { code: string; label: string }) {
-  const [state, setState] = useState("Copy");
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setState("Copied");
-    } catch {
-      setState("Copy failed");
-    }
-    setTimeout(() => setState("Copy"), 2000);
-  }
-
+export function Code({ code, label, lang = "kotlin" }: { code: string; label: string; lang?: "kotlin" | "shell" }) {
   return (
     <div className={code.includes("\n") ? "code" : "code line"}>
       <pre tabIndex={0} role="region" aria-label={`Code: ${label}`}>
-        <code>{code}</code>
+        <code>
+          {highlight(code, lang).map((t, i) =>
+            t.kind ? (
+              <span key={i} className={t.kind}>
+                {t.text}
+              </span>
+            ) : (
+              t.text
+            ),
+          )}
+        </code>
       </pre>
-      <button type="button" className="copy" onClick={copy} aria-label={`${state}: ${label}`}>
-        <span aria-live="polite">{state}</span>
-      </button>
+      <CopyButton code={code} label={label} />
     </div>
   );
 }

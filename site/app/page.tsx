@@ -191,7 +191,7 @@ export default function Home() {
                     One seed color gives light and dark schemes in three contrast levels. The script needs{" "}
                     <a href="https://docs.astral.sh/uv/">uv</a>. Run it again if the color changes, and do not edit the file.
                   </p>
-                  <Code code={c.brand} label="Color generator command" />
+                  <Code code={c.brand} label="Color generator command" lang="shell" />
                 </li>
                 <li>
                   <h3>Wrap your app in KitTheme</h3>
@@ -206,7 +206,7 @@ export default function Home() {
               <p>
                 This skill teaches agents such as Claude Code and Codex to install kit and use its components.
               </p>
-              <Code code={c.skill} label="Skill install command" />
+              <Code code={c.skill} label="Skill install command" lang="shell" />
             </section>
 
             <section id="theme">

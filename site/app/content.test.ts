@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as c from "./content.ts";
+import { highlight } from "./highlight.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const api = ["theme", "ui", "update"].map((m) => read(`../../${m}/api.txt`)).join("\n");
@@ -30,6 +31,16 @@ test("the code samples use only parameters that kit has", () => {
   }
 });
 
+test("highlighting keeps the code unchanged and finds each kind", () => {
+  const samples = [...c.entries.map((e) => e.code), c.theme, c.nightMode, c.updateCode, c.dependency("1.0.0")];
+  for (const code of samples) assert.equal(highlight(code, "kotlin").map((t) => t.text).join(""), code);
+  for (const code of [c.brand, c.skill]) assert.equal(highlight(code, "shell").map((t) => t.text).join(""), code);
+  const kinds = (code: string) => highlight(code, "kotlin").filter((t) => t.kind).map((t) => `${t.kind}:${t.text}`);
+  assert.deepEqual(kinds('val a = Row(title = "x = (1)", index = 0, on = true) { Icon(b) }'), [
+    "keyword:val", "call:Row", "name:title", 'literal:"x = (1)"', "name:index", "literal:0", "name:on", "literal:true", "call:Icon",
+  ]);
+});
+
 test("every image exists in both themes", () => {
   const files = [
     ...c.entries.flatMap((e) => e.shots.map((s) => [`shots/${s.file}`, "png"])),
@@ -50,6 +61,8 @@ const PAIRS = [
   ["on-surface-variant", "surface-container"],
   ["on-surface-variant", "surface-container-low"],
   ["on-surface", "surface-container-highest"],
+  ["primary", "surface-container"],
+  ["tertiary", "surface-container"],
   ["primary", "surface"],
   ["primary", "surface-container-low"],
 ];
