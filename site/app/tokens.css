@@ -5,6 +5,7 @@
   --md-sys-color-on-primary-container: #2e4578;
   --md-sys-color-secondary-container: #dce2f9;
   --md-sys-color-on-secondary-container: #404659;
+  --md-sys-color-tertiary: #725572;
   --md-sys-color-tertiary-container: #fdd7fa;
   --md-sys-color-on-tertiary-container: #593d5a;
   --md-sys-color-surface: #faf8ff;
@@ -27,6 +28,7 @@
     --md-sys-color-on-primary-container: #d9e2ff;
     --md-sys-color-secondary-container: #404659;
     --md-sys-color-on-secondary-container: #dce2f9;
+    --md-sys-color-tertiary: #dfbbde;
     --md-sys-color-tertiary-container: #593d5a;
     --md-sys-color-on-tertiary-container: #fdd7fa;
     --md-sys-color-surface: #121318;

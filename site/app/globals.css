@@ -575,6 +575,23 @@ h3 {
   tab-size: 4;
 }
 
+.code .keyword,
+.code .call {
+  color: var(--md-sys-color-primary);
+}
+
+.code .keyword {
+  font-weight: 700;
+}
+
+.code .literal {
+  color: var(--md-sys-color-tertiary);
+}
+
+.code .name {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .code.line pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

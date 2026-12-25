@@ -46,6 +46,7 @@ PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 - `scripts/assets.mjs` runs before the tests and the build. It copies the light and dark images from `ui/` and `update/` and makes `logo.svg` from `assets/icons/kit.svg`. The version comes from `VERSION_NAME`.
 - `public/apps/`: screenshots from the tests of muzik, light-sky and itivio, 564 px wide JPEG.
 - `app/fonts/`: Allo with `ROND` 50, Latin only, made with fontTools from `allo_variable.ttf`. Keep `OFL.txt` with it.
+- `app/highlight.ts`: colors the Kotlin and shell samples at build time.
 - `app/tokens.css`: the light and dark schemes of the test brand, seed `#3D5A98`.
 - `.github/workflows/pages.yml` tests and builds on pull requests, and deploys on a push to `main` that changes the site, the images, the API files or the version.
 
