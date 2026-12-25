@@ -31,6 +31,24 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 - `gradle.properties`: group, version and shared POM values. `<module>/gradle.properties`: artifact name and description. `<module>/api.txt`: public API signatures.
 - `tools/gen_color_schemes.py`: ported from velin. `SampleBrand.kt` (theme tests) and `TestBrand.kt` (ui and update tests) are generated from seed `#3D5A98` and match velin's `Color.kt`.
 
+## Website
+
+`site/` is the documentation page: a Next.js static export with plain CSS, at https://kacigaya.github.io/kit/. It needs Node 24 or later.
+
+```sh
+cd site
+npm ci
+npm test                                 # component names and parameters against */api.txt, images, contrast
+PAGES_BASE_PATH=/kit npm run build       # writes site/out/
+```
+
+- `app/content.ts` has all texts and code samples. When a public API or a component changes, update it.
+- `scripts/assets.mjs` runs before the tests and the build. It copies the light and dark images from `ui/` and `update/` and makes `logo.svg` from `assets/icons/kit.svg`. The version comes from `VERSION_NAME`.
+- `public/apps/`: screenshots from the tests of muzik, light-sky and itivio, 564 px wide JPEG.
+- `app/fonts/`: Allo with `ROND` 50, Latin only, made with fontTools from `allo_variable.ttf`. Keep `OFL.txt` with it.
+- `app/tokens.css`: the light and dark schemes of the test brand, seed `#3D5A98`.
+- `.github/workflows/pages.yml` tests and builds on pull requests, and deploys on a push to `main` that changes the site, the images, the API files or the version.
+
 ## Rules
 
 - Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow` and the license screens come from a mockup the owner approved.
