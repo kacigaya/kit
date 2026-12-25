@@ -115,7 +115,7 @@ KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() 
 
 ### Typography
 
-Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bundled in `:theme` under the SIL Open Font License 1.1 (`licenses/Allo-OFL.txt`).
+Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bundled in `:theme` under the SIL Open Font License 1.1 (`licenses/Allo-OFL.txt`, also in the published artifact).
 
 - Title, body and label styles use `opsz` 14. Display and headline styles use `opsz` 32.
 - Each family has the weights 300 to 800.

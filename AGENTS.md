@@ -41,4 +41,4 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 - itivio's bottom-card screen motion stays in itivio.
 - Lint reports six "newer version available" notices (Gradle 9.9.4, navigationevent 1.2.0, activity-compose 1.13.1, lifecycle-runtime-compose, core 1.20.0, Roborazzi 1.82.0). The versions match the apps on purpose. core 1.19.0 and lifecycle 2.10.0 are the versions the build resolves through Compose today.
 - Screenshots: Robolectric SDK 35, `en-rGB-w412dp-h915dp-xhdpi`, NATIVE graphics, color distance 0.02. Each component has `light`, `dark` and `font200` images. After a UI change, record, inspect, then run `./gradlew build`.
-- The Allo font file is unmodified upstream Allo (SHA-256 `216d1457…3c75`, the same file as light-sky). Keep `licenses/Allo-OFL.txt` with it.
+- The Allo font file is unmodified upstream Allo (SHA-256 `216d1457…3c75`, the same file as light-sky). Keep `licenses/Allo-OFL.txt` with it. `theme/build.gradle.kts` packs every file in `licenses/` into the AAR.

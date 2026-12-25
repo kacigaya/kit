@@ -33,6 +33,8 @@ android {
         compose = true
     }
 
+    sourceSets["main"].resources.directories += "../licenses"
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
