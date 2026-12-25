@@ -7,21 +7,22 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,8 +47,10 @@ import app.kit.theme.Space
  * [modifier] sets: pass `Modifier.fillMaxSize()` for a full pane, nothing for an inline message.
  * It centers in that height and scrolls when its content is taller. With [iconShape],
  * the icon sits on a tile of that shape; [animateIcon] scales it in and turns the tile slowly,
- * unless system animations are off.
+ * unless system animations are off. While [actionLoading], the button shows a loading indicator beside
+ * [actionLabel] and ignores taps, so the page does not change until the result is there.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatusMessage(
     title: String,
@@ -57,6 +61,7 @@ fun StatusMessage(
     onAction: (() -> Unit)? = null,
     iconShape: Shape? = null,
     animateIcon: Boolean = false,
+    actionLoading: Boolean = false,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val scroll = rememberScrollState()
@@ -125,7 +130,13 @@ fun StatusMessage(
                     )
                 }
                 if (actionLabel != null && onAction != null) {
-                    FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+                    FilledTonalButton(
+                        onClick = { if (!actionLoading) onAction() },
+                        modifier = if (actionLoading) Modifier.semantics { disabled() } else Modifier,
+                    ) {
+                        if (actionLoading) LoadingIndicator(Modifier.padding(end = Space.S8).size(24.dp), LocalContentColor.current)
+                        Text(actionLabel)
+                    }
                 }
             }
         }

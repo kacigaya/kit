@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,7 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -44,6 +51,27 @@ import app.kit.theme.ThemeMode
 
 /** Material opacity of disabled content. */
 private const val DisabledAlpha = 0.38f
+
+private fun switchIcon(name: String, lines: PathBuilder.() -> Unit) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).path(
+    stroke = SolidColor(Color.Black),
+    strokeLineWidth = 3f,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round,
+    pathBuilder = lines,
+).build()
+
+private val SwitchOn = switchIcon("on") {
+    moveTo(5f, 12.5f)
+    lineTo(10f, 17.5f)
+    lineTo(19f, 7f)
+}
+
+private val SwitchOff = switchIcon("off") {
+    moveTo(6.5f, 6.5f)
+    lineTo(17.5f, 17.5f)
+    moveTo(17.5f, 6.5f)
+    lineTo(6.5f, 17.5f)
+}
 
 /** A heading above a group of content. */
 @Composable
@@ -87,8 +115,8 @@ fun SettingsGroup(
 /**
  * One segmented settings row, [index] of [count] in its group. With [onCheckedChange], the whole
  * row is a switch for [checked]; with [onClick], a button; otherwise it only shows information.
- * With [plainIcon], the icon has no tile: 20 dp in `onSurfaceVariant`, and [tileColor] and
- * [iconColor] do not apply.
+ * The switch shows a check or a cross. The icon has no tile: 20 dp in `onSurfaceVariant`. With
+ * [plainIcon] false, it sits on an [IconTile] in [tileColor] and [iconColor].
  */
 @Composable
 fun SettingsRow(
@@ -101,7 +129,7 @@ fun SettingsRow(
     enabled: Boolean = true,
     tileColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     iconColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-    plainIcon: Boolean = false,
+    plainIcon: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
     checked: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
@@ -135,7 +163,14 @@ fun SettingsRow(
             colors = colors,
             leadingContent = tile,
             supportingContent = supporting,
-            trailingContent = trailing ?: { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+            trailingContent = trailing ?: {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = null,
+                    thumbContent = { Icon(if (checked) SwitchOn else SwitchOff, null, Modifier.size(SwitchDefaults.IconSize)) },
+                    enabled = enabled,
+                )
+            },
             content = headline,
         )
         onClick != null -> SegmentedListItem(
@@ -225,7 +260,7 @@ fun DynamicColorRow(
  * app, and does nothing on a device without that screen. [summary] gets the current language, named in
  * that language, and whether the user set it for this app (else it follows the device). The app lists
  * its locales with `generateLocaleConfig` or `android:localeConfig`. It shows nothing before Android 13,
- * so count it only when [appLanguageAvailable].
+ * so count it only when [appLanguageAvailable]. Pass [openIcon] to show at the end of the row that it leaves the app.
  */
 @Composable
 fun LanguageRow(
@@ -235,6 +270,7 @@ fun LanguageRow(
     icon: Painter? = null,
     index: Int = 0,
     count: Int = 1,
+    openIcon: Painter? = null,
 ) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val context = LocalContext.current
@@ -246,7 +282,8 @@ fun LanguageRow(
         setForApp = read()
         onPauseOrDispose {}
     }
-    SettingsRow(title, modifier, summary(language, setForApp), icon, index, count, onClick = {
+    val trailing: (@Composable () -> Unit)? = openIcon?.let { { Icon(it, contentDescription = null, Modifier.size(20.dp)) } }
+    SettingsRow(title, modifier, summary(language, setForApp), icon, index, count, trailing = trailing, onClick = {
         try {
             context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
         } catch (_: ActivityNotFoundException) {

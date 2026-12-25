@@ -33,7 +33,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -168,6 +170,11 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
+    fun statusMessageLoading() = capture("status-message-loading") {
+        StatusMessage("No connection", body = "Check your network, then try again.", actionLabel = "Connecting", onAction = {}, actionLoading = true)
+    }
+
+    @Test
     fun loadingPane() = capture("loading-pane") {
         LoadingPane("Loading", Modifier.height(160.dp))
     }
@@ -177,16 +184,17 @@ class ScreenshotTest(private val variant: String) {
         SettingsGroup(title = "General") {
             SettingsRow("Language", summary = "English", icon = rememberVectorPainter(Dot), index = 0, count = 4, onClick = {})
             SettingsRow("Alerts", summary = "Rain and severe weather", icon = rememberVectorPainter(Dot), index = 1, count = 4, checked = true, onCheckedChange = {})
-            SettingsRow("Storage", summary = "12 MB", index = 2, count = 4)
+            SettingsRow("Reminders", summary = "Off", icon = rememberVectorPainter(Dot), index = 2, count = 4, checked = false, onCheckedChange = {})
             SettingsRow("Sync", summary = "Needs an account", icon = rememberVectorPainter(Dot), index = 3, count = 4, enabled = false, onClick = {})
         }
     }
 
     @Test
-    fun settingsRowsWithPlainIcons() = capture("settings-plain-icons") {
+    fun settingsRowsWithIconTiles() = capture("settings-icon-tiles") {
         SettingsGroup {
-            SettingsRow("Language", icon = rememberVectorPainter(Dot), index = 0, count = 2, plainIcon = true, onClick = {})
-            SettingsRow("Offline mode", summary = "Watch without a connection", icon = rememberVectorPainter(Dot), index = 1, count = 2, enabled = false, plainIcon = true, checked = true, onCheckedChange = {})
+            SettingsRow("Language", icon = rememberVectorPainter(Dot), index = 0, count = 3, plainIcon = false, onClick = {})
+            SettingsRow("Storage", summary = "12 MB", index = 1, count = 3)
+            SettingsRow("Offline mode", summary = "Watch without a connection", icon = rememberVectorPainter(Dot), index = 2, count = 3, enabled = false, plainIcon = false, checked = true, onCheckedChange = {})
         }
     }
 
@@ -208,7 +216,7 @@ class ScreenshotTest(private val variant: String) {
         SettingsGroup(title = "Appearance") {
             ThemePicker(ThemeMode.System, {}, title = "Theme", label = { it.name }, icon = { dot }, index = 0, count = 3)
             DynamicColorRow(true, {}, title = "Dynamic color", summary = "Colors from your wallpaper", icon = dot, index = 1, count = 3)
-            LanguageRow(title = "Language", summary = { language, _ -> "$language · follows the device" }, icon = dot, index = 2, count = 3)
+            LanguageRow(title = "Language", summary = { language, _ -> "$language · follows the device" }, icon = dot, index = 2, count = 3, openIcon = dot)
         }
     }
 
@@ -234,13 +242,16 @@ class ScreenshotTest(private val variant: String) {
             backIcon = dot,
             backLabel = "Back",
             onBack = {},
-            action = { AboutWhatsNewButton("What's new", dot, {}) },
+            action = {
+                AboutWhatsNewButton("What's new", dot, {}, menu = AboutMenu("More version options", dot, listOf(AboutMenuItem("Check for updates") {})))
+            },
+            appIcon = dot,
         ) {
             item {
                 SettingsGroup(title = "Credits") {
-                    AboutLinkRow("Source code", "github.com/kacigaya/kit", dot, {}, index = 0, count = 4)
-                    AboutLinkRow("Report an issue", "github.com/kacigaya/kit/issues", dot, {}, index = 1, count = 4)
-                    AboutLinkRow("Privacy", "What the app stores and sends", dot, {}, index = 2, count = 4)
+                    AboutLinkRow("Source code", "github.com/kacigaya/kit", dot, {}, icon = dot, index = 0, count = 4)
+                    AboutLinkRow("Report an issue", "github.com/kacigaya/kit/issues", dot, {}, icon = dot, index = 1, count = 4)
+                    AboutLinkRow("Privacy", "What the app stores and sends", dot, {}, icon = dot, index = 2, count = 4)
                     AboutLinkRow("Allo", "SIL Open Font License 1.1", dot, {}, icon = dot, index = 3, count = 4)
                 }
             }
@@ -254,7 +265,7 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
-    fun licensesScreen() = capture("licenses-screen", screen = true) {
+    fun licensesScreen() = capture("licenses-screen", screen = true, before = { compose.onNodeWithText("Media3").performClick() }) {
         val dot = rememberVectorPainter(Dot)
         LicensesScreen(
             title = "Licenses",
@@ -267,6 +278,7 @@ class ScreenshotTest(private val variant: String) {
                         LicenseEntry("Media3", "1.11.1"),
                         LicenseEntry("Room", "2.8.5"),
                     ),
+                    "You can use, change and share it. Keep the copyright and license notices.",
                 ),
                 LicenseGroup("GNU GPL 3.0", listOf(LicenseEntry("NewPipe Extractor", "v0.27.1"))),
                 LicenseGroup("SIL Open Font License 1.1", listOf(LicenseEntry("Allo", "Typeface"))),
@@ -276,6 +288,8 @@ class ScreenshotTest(private val variant: String) {
             backIcon = dot,
             backLabel = "Back",
             onBack = {},
+            search = LicenseSearch("Search components", dot, "Clear search", dot, { "$it of 5 components" }, "No component found"),
+            details = LicenseDetails(dot, "Read license", "Website") { _, _ -> },
         )
     }
 

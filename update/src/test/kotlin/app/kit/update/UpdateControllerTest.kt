@@ -3,6 +3,9 @@ package app.kit.update
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,8 +18,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -132,6 +133,64 @@ class UpdateControllerTest {
         controller.dismiss()
         assertEquals(UpdateState.None, controller.state.value)
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun aHiddenDownloadContinuesAndWaitsForTheUserToInstall() {
+        val installs = mutableListOf<File>()
+        val file = File.createTempFile("kit", ".apk")
+        val download = CompletableDeferred<File>()
+        controller.latestUpdate = { update }
+        controller.downloadUpdate = { _, progress -> progress(0.5f); download.await() }
+        controller.installUpdate = { installs.add(it) }
+        controller.show()
+        assertFalse(controller.visible.value)
+        controller.check(now = start)
+        assertTrue(controller.visible.value)
+        controller.install()
+        controller.hide()
+        assertEquals(UpdateState.Downloading(update, 0.5f), controller.state.value)
+        download.complete(file)
+        assertEquals(UpdateState.Ready(update, file), controller.state.value)
+        assertFalse(controller.visible.value)
+        assertEquals(emptyList<File>(), installs)
+        controller.show()
+        assertTrue(controller.visible.value)
+        controller.install()
+        assertEquals(listOf(file), installs)
+        controller.dismiss()
+        assertFalse(controller.visible.value)
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun cancelStopsTheDownloadAndOffersTheReleaseAgain() {
+        val download = CompletableDeferred<File>()
+        controller.latestUpdate = { update }
+        controller.downloadUpdate = { _, _ -> download.await() }
+        controller.check(now = start)
+        controller.cancel()
+        assertEquals(UpdateState.Available(update), controller.state.value)
+        controller.install()
+        controller.cancel()
+        val late = File.createTempFile("kit", ".apk")
+        download.complete(late)
+        assertEquals(UpdateState.Available(update), controller.state.value)
+        assertTrue(controller.visible.value)
+        late.delete()
+    }
+
+    @Test
+    fun aLaterCheckOffersAHiddenReleaseAgain() {
+        val newer = update.copy(version = "1.0.0")
+        controller.latestUpdate = { update }
+        controller.check(now = start)
+        controller.hide()
+        assertEquals(UpdateState.Available(update), controller.state.value)
+        controller.latestUpdate = { newer }
+        controller.check(now = start + UPDATE_CHECK_INTERVAL_MS)
+        assertEquals(UpdateState.Available(newer), controller.state.value)
+        assertTrue(controller.visible.value)
     }
 
     @Test

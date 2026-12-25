@@ -43,13 +43,18 @@ package app.kit.update {
 
   public final class UpdateController {
     ctor public UpdateController(android.content.Context context, kotlinx.coroutines.CoroutineScope scope, app.kit.update.UpdateSource source, String currentVersion);
+    method public void cancel();
     method public void check(optional long now, optional boolean force);
     method public void dismiss();
     method @InaccessibleFromKotlin public kotlinx.coroutines.flow.StateFlow<app.kit.update.LastCheck> getLastCheck();
     method @InaccessibleFromKotlin public kotlinx.coroutines.flow.StateFlow<app.kit.update.UpdateState> getState();
+    method @InaccessibleFromKotlin public kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> getVisible();
+    method public void hide();
     method public void install();
+    method public void show();
     property public kotlinx.coroutines.flow.StateFlow<app.kit.update.LastCheck> lastCheck;
     property public kotlinx.coroutines.flow.StateFlow<app.kit.update.UpdateState> state;
+    property public kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> visible;
     field public static final app.kit.update.UpdateController.Companion Companion;
   }
 
@@ -61,13 +66,13 @@ package app.kit.update {
     field public static final long UPDATE_CHECK_INTERVAL_MS = 86400000L; // 0x5265c00L
   }
 
-  public final class UpdateDialogKt {
-    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateCheckRow(String title, String status, boolean checking, String checkLabel, String checkDescription, androidx.compose.ui.graphics.painter.Painter checkIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onCheck, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
-    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateDialog(app.kit.update.UpdateState state, app.kit.update.UpdateStrings strings, androidx.compose.ui.graphics.painter.Painter icon, kotlin.jvm.functions.Function0<kotlin.Unit> onUpdate, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, optional androidx.compose.ui.Modifier modifier);
-  }
-
   public final class UpdateFileProvider extends androidx.core.content.FileProvider {
     ctor public UpdateFileProvider();
+  }
+
+  public final class UpdateSheetKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateCheckRow(String title, String status, boolean checking, String checkLabel, String checkDescription, androidx.compose.ui.graphics.painter.Painter checkIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onCheck, app.kit.update.UpdateState state, app.kit.update.UpdateStrings strings, kotlin.jvm.functions.Function0<kotlin.Unit> onShow, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateSheet(app.kit.update.UpdateState state, boolean visible, app.kit.update.UpdateStrings strings, androidx.compose.ui.graphics.painter.Painter icon, kotlin.jvm.functions.Function0<kotlin.Unit> onUpdate, kotlin.jvm.functions.Function0<kotlin.Unit> onCancel, kotlin.jvm.functions.Function0<kotlin.Unit> onHide, optional androidx.compose.ui.Modifier modifier);
   }
 
   public final class UpdateSource {
@@ -130,10 +135,11 @@ package app.kit.update {
   }
 
   public final class UpdateStrings {
-    ctor public UpdateStrings(kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> title, String message, String update, String install, String tryAgain, String later, String cancel, kotlin.jvm.functions.Function1<? super java.lang.Integer,java.lang.String> downloading, String failed);
+    ctor public UpdateStrings(kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> title, String message, String update, String install, String tryAgain, String later, String cancel, kotlin.jvm.functions.Function1<? super java.lang.Integer,java.lang.String> downloading, String failed, optional String hide);
     method @InaccessibleFromKotlin public String getCancel();
     method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> getDownloading();
     method @InaccessibleFromKotlin public String getFailed();
+    method @InaccessibleFromKotlin public String getHide();
     method @InaccessibleFromKotlin public String getInstall();
     method @InaccessibleFromKotlin public String getLater();
     method @InaccessibleFromKotlin public String getMessage();
@@ -143,6 +149,7 @@ package app.kit.update {
     property public String cancel;
     property public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> downloading;
     property public String failed;
+    property public String hide;
     property public String install;
     property public String later;
     property public String message;

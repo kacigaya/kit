@@ -48,9 +48,10 @@ private val Strings = UpdateStrings(
     install = "Install",
     tryAgain = "Try again",
     later = "Later",
-    cancel = "Cancel",
+    cancel = "Cancel download",
     downloading = { "Downloading… $it%" },
     failed = "Could not download the update. Check your connection and try again.",
+    hide = "Hide, keep downloading",
 )
 
 private val Release = AppUpdate("1.1.0", "## Changes\n- New About links.\n- `ThemePicker` follows the font size.", "apk", "sums")
@@ -83,26 +84,26 @@ class UpdateScreenshotTest(private val variant: String) {
         }
     }
 
-    private fun dialog(name: String, state: UpdateState) {
+    private fun sheet(name: String, state: UpdateState) {
         themed {
             Surface(Modifier.fillMaxSize()) {}
-            UpdateDialog(state, Strings, rememberVectorPainter(Dot), onUpdate = {}, onDismiss = {})
+            UpdateSheet(state, true, Strings, rememberVectorPainter(Dot), onUpdate = {}, onCancel = {}, onHide = {})
         }
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name-$variant.png", options)
     }
 
     @Test
-    fun available() = dialog("update-dialog-available", UpdateState.Available(Release))
+    fun available() = sheet("update-sheet-available", UpdateState.Available(Release))
 
     @Test
-    fun downloading() = dialog("update-dialog-downloading", UpdateState.Downloading(Release, 0.4f))
+    fun downloading() = sheet("update-sheet-downloading", UpdateState.Downloading(Release, 0.4f))
 
     @Test
-    fun failed() = dialog("update-dialog-failed", UpdateState.Failed(Release))
+    fun failed() = sheet("update-sheet-failed", UpdateState.Failed(Release))
 
     @Test
-    fun ready() = dialog("update-dialog-ready", UpdateState.Ready(Release, File("ready.apk")))
+    fun ready() = sheet("update-sheet-ready", UpdateState.Ready(Release, File("ready.apk")))
 
     @Test
     fun checkRow() {
@@ -111,8 +112,13 @@ class UpdateScreenshotTest(private val variant: String) {
                 Box(Modifier.padding(16.dp)) {
                     val dot = rememberVectorPainter(Dot)
                     SettingsGroup {
-                        UpdateCheckRow("Kit 1.0.0", "Last checked 2 hours ago", false, "Check", "Check for updates", dot, {}, icon = dot, index = 0, count = 2)
-                        UpdateCheckRow("Kit 1.0.0", "Checking for updates", true, "Check", "Check for updates", dot, {}, icon = dot, index = 1, count = 2)
+                        @Composable
+                        fun row(index: Int, status: String, state: UpdateState, checking: Boolean = false) =
+                            UpdateCheckRow("Kit 1.0.0", status, checking, "Check", "Check for updates", dot, {}, state, Strings, {}, icon = dot, index = index, count = 4)
+                        row(0, "Last checked 2 hours ago", UpdateState.None)
+                        row(1, "Checking for updates", UpdateState.None, checking = true)
+                        row(2, "Version 1.1.0 is available", UpdateState.Available(Release))
+                        row(3, "Downloading 1.1.0", UpdateState.Downloading(Release, 0.4f))
                     }
                 }
             }

@@ -17,7 +17,7 @@ Public Jetpack Compose UI library (GPL-3.0-or-later), also used by light-sky, mu
 ./gradlew publishToMavenLocal -PsignAllPublications=false   # test the artifacts without a GPG key
 ./gradlew :theme:testDebugUnitTest                       # contrast mapping, readableOn, generated brand, KitTheme schemes, ScreenMargin, night mode, forced dark opt-out
 ./gradlew :ui:testDebugUnitTest                          # BackCard and component behavior, openLink, time text, screenshots compared with ui/src/test/screenshots/
-./gradlew :update:testDebugUnitTest                      # release parsing, download checks, UpdateController, dialog screenshots
+./gradlew :update:testDebugUnitTest                      # release parsing, download checks, UpdateController, sheet screenshots
 ./gradlew :ui:testDebugUnitTest :update:testDebugUnitTest -Proborazzi.test.record=true   # write the screenshots again
 uv run tools/test_gen_color_schemes.py                   # generator round trip, package and name checks
 uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/SampleBrand.kt   # regenerate the test brand
@@ -27,7 +27,7 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 
 - `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` and `res/values-v36/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
 - `ui/`: one file per component group. Tests in `ui/src/test/`, reference images in `ui/src/test/screenshots/`.
-- `update/`: `GitHubUpdates.kt` (`UpdateSource`, release parsing, verified download over `HttpURLConnection`), `UpdateController.kt` (state, 24 h interval), `UpdateDialog.kt` (`UpdateDialog`, `UpdateCheckRow`), manifest with the install permission and FileProvider. Ported from muzik's `Updates.kt`, `UpdateModel.kt` and `UpdateDialog.kt`. `TestBrand.kt` is a generated copy of the ui one.
+- `update/`: `GitHubUpdates.kt` (`UpdateSource`, release parsing, verified download over `HttpURLConnection`), `UpdateController.kt` (state, 24 h interval), `UpdateSheet.kt` (`UpdateSheet`, `UpdateCheckRow`), manifest with the install permission and FileProvider. Ported from muzik's `Updates.kt`, `UpdateModel.kt` and `UpdateDialog.kt`. `TestBrand.kt` is a generated copy of the ui one.
 - `gradle.properties`: group, version and shared POM values. `<module>/gradle.properties`: artifact name and description. `<module>/api.txt`: public API signatures.
 - `tools/gen_color_schemes.py`: ported from velin. `SampleBrand.kt` (theme tests) and `TestBrand.kt` (ui and update tests) are generated from seed `#3D5A98` and match velin's `Color.kt`.
 
@@ -52,7 +52,7 @@ PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 
 ## Rules
 
-- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow` and the license screens come from a mockup the owner approved.
+- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow`, the license screens, the About app icon and version menu, and `UpdateSheet` come from mockups the owner approved.
 - Do not modify the apps from this repo.
 - Keep app and owner content (avatars, names, links) out of the modules. Apps pass it in.
 - The API check uses Metalava, because Kotlin 2.5.0 `abiValidation` does not work with the built-in Kotlin of AGP 9.5.3.
