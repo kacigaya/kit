@@ -243,7 +243,7 @@ uv run tools/test_gen_color_schemes.py
 
 - `theme/api.txt`, `ui/api.txt` and `update/api.txt` list the public API. `./gradlew build` fails when a change breaks it. After an intended API change, run `./gradlew metalavaGenerateSignatureRelease` and commit the files.
 - The version is `VERSION_NAME` in `gradle.properties`.
-- To release, bump `VERSION_NAME`, merge to `main`, and push the tag `v<version>`. `release.yml` runs the build, publishes the signed modules to Maven Central, and creates the GitHub release. A published version cannot change.
+- To release, bump `VERSION_NAME`, merge to `main`, and push the tag `v<version>`. `release.yml` runs the build, publishes the signed modules to Maven Central, and creates the GitHub release. A published version cannot change. If the publish step fails but the version appears on Maven Central, run the failed jobs again: the workflow skips the upload and creates the GitHub release.
 - The workflow needs three repository secrets: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (a user token of the namespace `io.github.kacigaya`) and `SIGNING_KEY` (the armored private GPG key, without a passphrase).
 - To test without a key, run `./gradlew publishToMavenLocal -PsignAllPublications=false`.
 

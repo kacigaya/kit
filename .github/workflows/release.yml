@@ -15,7 +15,7 @@ jobs:
   publish:
     name: Publish to Maven Central
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +51,13 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-        run: ./gradlew --no-daemon --no-configuration-cache publishAndReleaseToMavenCentral
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if curl -fsSI --retry 3 "https://repo1.maven.org/maven2/io/github/kacigaya/kit-ui/$version/kit-ui-$version.pom" > /dev/null; then
+            echo "::notice::kit $version is already on Maven Central"
+          else
+            ./gradlew --no-daemon --no-configuration-cache publishAndReleaseToMavenCentral
+          fi
 
   github-release:
     name: Create the GitHub release
