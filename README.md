@@ -5,13 +5,12 @@
 <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-install.svg"><img src="assets/readme/light/btn-install.svg" alt="Install"></picture></a>
 <a href="#components"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-components.svg"><img src="assets/readme/light/btn-components.svg" alt="Components"></picture></a>
 <a href="#rules"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-rules.svg"><img src="assets/readme/light/btn-rules.svg" alt="Rules"></picture></a>
+<a href="https://kacigaya.github.io/kit/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/btn-documentation.svg"><img src="assets/readme/light/btn-documentation.svg" alt="Documentation"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-m3e.svg"><img src="assets/readme/light/badge-m3e.svg" alt="Material 3 Expressive"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-allo.svg"><img src="assets/readme/light/badge-allo.svg" alt="Allo typeface"></picture>
 
 </div>
-
-Documentation: [kacigaya.github.io/kit](https://kacigaya.github.io/kit/)
 
 A Material 3 Expressive UI library for Jetpack Compose: a theme, typography, tokens and stateless components. Its code comes from five Android apps: light-sky, muzik, velin, itivio and cirvue.
 
