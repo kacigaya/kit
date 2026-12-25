@@ -1,0 +1,124 @@
+// Signature format: 4.0
+package app.kit.ui {
+
+  public final class AboutScreenKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutDeveloperRow(String name, String summary, androidx.compose.ui.graphics.painter.Painter avatar, androidx.compose.ui.graphics.painter.Painter openIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, optional androidx.compose.ui.Modifier modifier, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutLinkRow(String title, String summary, androidx.compose.ui.graphics.painter.Painter openIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutScreen(String title, String appName, String version, androidx.compose.ui.graphics.painter.Painter backIcon, String backLabel, kotlin.jvm.functions.Function0<kotlin.Unit> onBack, optional androidx.compose.ui.Modifier modifier, optional kotlin.jvm.functions.Function0<kotlin.Unit>? action, optional androidx.compose.foundation.layout.PaddingValues contentPadding, kotlin.jvm.functions.Function1<androidx.compose.foundation.lazy.LazyListScope,kotlin.Unit> content);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutWhatsNewButton(String label, androidx.compose.ui.graphics.painter.Painter openIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, optional androidx.compose.ui.Modifier modifier);
+  }
+
+  @androidx.compose.runtime.Stable public final class BackCard {
+    ctor public BackCard();
+  }
+
+  public final class BackCardKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void BackCardPage(app.kit.ui.BackCard card, optional androidx.compose.ui.Modifier modifier, kotlin.jvm.functions.Function0<kotlin.Unit> content);
+    method @InaccessibleFromKotlin public static androidx.compose.animation.ContentTransform getBackCardTransform();
+    method @KotlinOnly @androidx.compose.runtime.Composable public static app.kit.ui.BackCard rememberBackCard(kotlin.jvm.functions.Function0<java.lang.Integer> depth);
+    property public static androidx.compose.animation.ContentTransform BackCardTransform;
+  }
+
+  public final class Choice {
+    ctor public Choice(String label, optional androidx.compose.ui.graphics.painter.Painter? icon, optional String? text, optional float iconRotation);
+    method @InaccessibleFromKotlin public androidx.compose.ui.graphics.painter.Painter? getIcon();
+    method @InaccessibleFromKotlin public float getIconRotation();
+    method @InaccessibleFromKotlin public String getLabel();
+    method @InaccessibleFromKotlin public String? getText();
+    property public androidx.compose.ui.graphics.painter.Painter? icon;
+    property public float iconRotation;
+    property public String label;
+    property public String? text;
+  }
+
+  public final class ChoiceButtonsKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void ChoiceButtons(java.util.List<app.kit.ui.Choice> choices, int selected, kotlin.jvm.functions.Function1<java.lang.Integer,kotlin.Unit> onSelect, optional androidx.compose.ui.Modifier modifier, optional boolean enabled, optional boolean stackLargeText);
+  }
+
+  public enum DayGroup {
+    enum_constant public static final app.kit.ui.DayGroup Earlier;
+    enum_constant public static final app.kit.ui.DayGroup Today;
+    enum_constant public static final app.kit.ui.DayGroup Yesterday;
+  }
+
+  public final class FloatingNavBarKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static <K> void FloatingNavBar(java.util.List<kotlin.Triple<K,java.lang.String,kotlin.jvm.functions.Function0<kotlin.Unit>>> tabs, K? selected, kotlin.jvm.functions.Function1<K,kotlin.Unit> onSelect, optional androidx.compose.ui.Modifier modifier);
+  }
+
+  public final class LicenseEntry {
+    ctor public LicenseEntry(String name, String summary);
+    method public String component1();
+    method public String component2();
+    method public app.kit.ui.LicenseEntry copy(optional String name, optional String summary);
+    method @InaccessibleFromKotlin public String getName();
+    method @InaccessibleFromKotlin public String getSummary();
+    property public String name;
+    property public String summary;
+  }
+
+  public final class LicenseGroup {
+    ctor public LicenseGroup(String license, java.util.List<app.kit.ui.LicenseEntry> entries);
+    method public String component1();
+    method public java.util.List<app.kit.ui.LicenseEntry> component2();
+    method public app.kit.ui.LicenseGroup copy(optional String license, optional java.util.List<app.kit.ui.LicenseEntry> entries);
+    method @InaccessibleFromKotlin public java.util.List<app.kit.ui.LicenseEntry> getEntries();
+    method @InaccessibleFromKotlin public String getLicense();
+    property public java.util.List<app.kit.ui.LicenseEntry> entries;
+    property public String license;
+  }
+
+  public final class LicensesKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void LicenseTextScreen(String title, java.util.List<java.lang.String> paragraphs, androidx.compose.ui.graphics.painter.Painter backIcon, String backLabel, kotlin.jvm.functions.Function0<kotlin.Unit> onBack, optional androidx.compose.ui.Modifier modifier, optional String? subtitle, optional androidx.compose.foundation.layout.PaddingValues contentPadding);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void LicensesScreen(String title, java.util.List<app.kit.ui.LicenseGroup> groups, kotlin.jvm.functions.Function2<app.kit.ui.LicenseGroup,app.kit.ui.LicenseEntry,kotlin.Unit> onOpen, androidx.compose.ui.graphics.painter.Painter openIcon, androidx.compose.ui.graphics.painter.Painter backIcon, String backLabel, kotlin.jvm.functions.Function0<kotlin.Unit> onBack, optional androidx.compose.ui.Modifier modifier, optional String? subtitle, optional androidx.compose.foundation.layout.PaddingValues contentPadding);
+  }
+
+  public final class LinksKt {
+    method public static boolean openLink(android.content.Context context, android.net.Uri uri);
+    method public static boolean openLink(android.content.Context context, String url);
+  }
+
+  public final class ProjectLinks {
+    ctor public ProjectLinks(String repoUrl, String version);
+    method @InaccessibleFromKotlin public String getIssues();
+    method @InaccessibleFromKotlin public String getPrivacy();
+    method @InaccessibleFromKotlin public String getRelease();
+    method @InaccessibleFromKotlin public String getSource();
+    property public String issues;
+    property public String privacy;
+    property public String release;
+    property public String source;
+  }
+
+  public final class SettingsKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void DynamicColorRow(boolean checked, kotlin.jvm.functions.Function1<java.lang.Boolean,kotlin.Unit> onCheckedChange, String title, String summary, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void IconTile(androidx.compose.ui.graphics.painter.Painter icon, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Color color, optional androidx.compose.ui.graphics.Color contentColor);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void LanguageRow(String title, kotlin.jvm.functions.Function2<java.lang.String,java.lang.Boolean,java.lang.String> summary, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SectionTitle(String text, optional androidx.compose.ui.Modifier modifier);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SettingsGroup(optional androidx.compose.ui.Modifier modifier, optional String? title, kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.ColumnScope,kotlin.Unit> content);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SettingsRow(String title, optional androidx.compose.ui.Modifier modifier, optional String? summary, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count, optional boolean enabled, optional androidx.compose.ui.graphics.Color tileColor, optional androidx.compose.ui.graphics.Color iconColor, optional kotlin.jvm.functions.Function0<kotlin.Unit>? trailing, optional boolean checked, optional kotlin.jvm.functions.Function1<java.lang.Boolean,kotlin.Unit>? onCheckedChange, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onClick);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void ThemePicker(app.kit.theme.ThemeMode themeMode, kotlin.jvm.functions.Function1<app.kit.theme.ThemeMode,kotlin.Unit> onThemeModeChange, String title, kotlin.jvm.functions.Function1<app.kit.theme.ThemeMode,java.lang.String> label, optional androidx.compose.ui.Modifier modifier, optional kotlin.jvm.functions.Function1<app.kit.theme.ThemeMode,androidx.compose.ui.graphics.painter.Painter>? icon, optional int index, optional int count);
+    method @InaccessibleFromKotlin @ChecksSdkIntAtLeast(api=android.os.Build.VERSION_CODES.TIRAMISU) public static boolean getAppLanguageAvailable();
+    method @InaccessibleFromKotlin @ChecksSdkIntAtLeast(api=android.os.Build.VERSION_CODES.S) public static boolean getDynamicColorAvailable();
+    property @ChecksSdkIntAtLeast(api=android.os.Build.VERSION_CODES.TIRAMISU) public static boolean appLanguageAvailable;
+    property @ChecksSdkIntAtLeast(api=android.os.Build.VERSION_CODES.S) public static boolean dynamicColorAvailable;
+  }
+
+  public final class SkeletonKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void Bone(optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Shape shape, optional androidx.compose.ui.graphics.Color color);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void Skeleton(String label, optional androidx.compose.ui.Modifier modifier, kotlin.jvm.functions.Function0<kotlin.Unit> content);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void TextBone(androidx.compose.ui.text.TextStyle style, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Color color);
+  }
+
+  public final class StatusViewsKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void LoadingPane(String label, optional androidx.compose.ui.Modifier modifier);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void StatusMessage(String title, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional String? body, optional String? actionLabel, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onAction, optional androidx.compose.ui.graphics.Shape? iconShape, optional boolean animateIcon);
+  }
+
+  public final class TimeTextKt {
+    method public static app.kit.ui.DayGroup dayGroup(java.time.Instant instant, java.time.LocalDate today, optional java.time.ZoneId zone);
+    method public static String formatListDate(java.time.Instant instant, java.time.format.DateTimeFormatter timeFormatter, optional java.time.Instant now, optional java.time.ZoneId zone, optional java.util.Locale locale);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static java.time.format.DateTimeFormatter rememberTimeFormatter();
+  }
+
+}
+

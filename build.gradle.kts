@@ -1,8 +1,6 @@
 plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.compose) apply false
-}
-
-subprojects {
-    group = "app.kit"
+    alias(libs.plugins.maven.publish) apply false
+    alias(libs.plugins.metalava) apply false
 }

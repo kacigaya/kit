@@ -12,11 +12,11 @@
 
 </div>
 
-The shared Jetpack Compose design system of light-sky, muzik, velin, itivio and cirvue. Its code is copied and merged from those apps. It is not a new design.
+A Material 3 Expressive UI library for Jetpack Compose: a theme, typography, tokens and stateless components. Its code comes from five Android apps: light-sky, muzik, velin, itivio and cirvue.
 
-- `:theme` (`app.kit:theme`): `KitTheme`, `KitBrand`, `ThemeMode`, Allo typography, tokens.
-- `:ui` (`app.kit:ui`, depends on `:theme`): stateless components.
-- `:update` (`app.kit:update`, depends on `:ui`, optional): the in-app update check for apps that publish their APK on GitHub releases.
+- `:theme` (`io.github.kacigaya:kit-theme`): `KitTheme`, `KitBrand`, `ThemeMode`, Allo typography, tokens.
+- `:ui` (`io.github.kacigaya:kit-ui`, depends on `:theme`): stateless components.
+- `:update` (`io.github.kacigaya:kit-update`, depends on `:ui`, optional): the in-app update check for apps that publish their APK on GitHub releases.
 
 <h2 id="features"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-features.svg"><img src="assets/readme/light/h-features.svg" alt="Features"></picture></h2>
 
@@ -47,7 +47,25 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 
 <h2 id="install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-install.svg"><img src="assets/readme/light/h-install.svg" alt="Install"></picture></h2>
 
-kit is not published to Maven. Each app adds it as a Git submodule at `<app>/kit` and includes its build.
+Version 0.1.0 is not on Maven Central yet. Until its release, use the Git submodule below. After the release, add the modules you need to `app/build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation("io.github.kacigaya:kit-ui:0.1.0")
+    implementation("io.github.kacigaya:kit-update:0.1.0") // only for the in-app update check
+}
+```
+
+Before 1.0.0, a minor version can break the API.
+
+Requirements for the app:
+- `compileSdk` android-37.2 (`release(37) { minorApiLevel = 2 }`), because Compose UI 1.13 needs 37.1 or later. `minSdk` is 26 or later.
+- kit exposes Compose BOM 2026.12.00 (material3 1.5.0) and Kotlin stdlib 2.5.0. Gradle picks the highest version, so an app on an older BOM is upgraded when it adds kit.
+- A license compatible with the GPL. kit is `GPL-3.0-or-later`, so an app that you distribute with kit must follow the GPL too.
+
+### Git submodule
+
+To build kit from source, add it as a Git submodule at `<app>/kit` and include its build.
 
 ```sh
 git submodule add https://github.com/kacigaya/kit.git kit
@@ -58,28 +76,18 @@ git submodule add https://github.com/kacigaya/kit.git kit
 ```kotlin
 includeBuild("kit") {
     dependencySubstitution {
-        substitute(module("app.kit:theme")).using(project(":theme"))
-        substitute(module("app.kit:ui")).using(project(":ui"))
-        substitute(module("app.kit:update")).using(project(":update"))
+        substitute(module("io.github.kacigaya:kit-theme")).using(project(":theme"))
+        substitute(module("io.github.kacigaya:kit-ui")).using(project(":ui"))
+        substitute(module("io.github.kacigaya:kit-update")).using(project(":update"))
     }
 }
 ```
 
-`app/build.gradle.kts`:
-
-```kotlin
-dependencies {
-    implementation("app.kit:ui")
-    implementation("app.kit:update") // only for the in-app update check
-}
-```
+The dependencies are the same as above. An app that still uses the old `app.kit:theme`, `app.kit:ui` and `app.kit:update` names in both files keeps working.
 
 kit is built from source with its own `local.properties`, which Git ignores. After a fresh clone, copy the app's `local.properties` into `kit/`, or set `ANDROID_HOME`, or the build fails with "SDK location not found". In CI, check out with `submodules: recursive` and set `ANDROID_HOME`.
 
-Requirements for the app:
-- The same Android Gradle Plugin version as kit (AGP 9.5.3). Gradle refuses two AGP versions in one build.
-- `compileSdk` android-37.2 (`release(37) { minorApiLevel = 2 }`), because Compose UI 1.13 needs 37.1 or later.
-- kit exposes Compose BOM 2026.12.00 (material3 1.5.0) and Kotlin stdlib 2.5.0. Gradle picks the highest version, so an app on an older BOM is upgraded when it adds kit.
+The app needs the same Android Gradle Plugin version as kit (AGP 9.5.3), because Gradle refuses two AGP versions in one build.
 
 To update kit, run `git submodule update --remote kit` and commit the new submodule commit.
 
@@ -88,7 +96,7 @@ To update kit, run `git submodule update --remote kit` and commit the new submod
 Generate the app's fallback color schemes once, from the brand seed color:
 
 ```sh
-uv run kit/tools/gen_color_schemes.py "#3D5A98" app/src/main/kotlin/app/example/ui/theme/ExampleBrand.kt
+uv run https://raw.githubusercontent.com/kacigaya/kit/main/tools/gen_color_schemes.py "#3D5A98" app/src/main/kotlin/app/example/ui/theme/ExampleBrand.kt
 ```
 
 The script writes `val ExampleBrand = KitBrand(...)` (tonal spot, 2021 spec, standard, medium and high contrast, light and dark). It takes the package from the path after `src/<source set>/kotlin/` or `java/`, and the value name from the file name. It stops if a package segment or the file name is not a valid Kotlin name. Regenerate the file instead of editing it. kit holds no app colors.
@@ -107,7 +115,7 @@ KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() 
 
 ### Typography
 
-Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bundled in `:theme` under the SIL Open Font License 1.1 (`licenses/Allo-OFL.txt`).
+Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bundled in `:theme` under the SIL Open Font License 1.1 (`licenses/Allo-OFL.txt`, also in the published artifact).
 
 - Title, body and label styles use `opsz` 14. Display and headline styles use `opsz` 32.
 - Each family has the weights 300 to 800.
@@ -146,7 +154,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 
 `ProjectLinks(repoUrl, version)` gives the pages every About screen links: `release` (`<repo>/releases/tag/v<version>`), `issues`, and `privacy` (`PRIVACY.md` on `main`). Pass `BuildConfig.VERSION_NAME` as `version`; the tag must match it. Put `AboutWhatsNewButton` in the `action` slot of `AboutScreen` to open `release`, and show `issues` and `privacy` as `AboutLinkRow`s.
 
-`AboutDeveloperRow` shows the developer avatar that kit bundles as `kit_developer_avatar`, so apps make no network request. The app passes the name and summary. `LicensesScreen` and `LicenseTextScreen` use the same top bar as `AboutScreen`, and the app passes the groups and reads each license text from its own resources. All three take `contentPadding` for the list (default: `Space.ScreenMargin` at the sides, 8 dp at the top and bottom). An app with a floating bar adds the bar height to the bottom, so the last row can scroll above the bar.
+`AboutDeveloperRow` takes the developer avatar, name and summary from the app. Bundle the avatar as a drawable and pass `painterResource(R.drawable.developer_avatar)`, so the app makes no network request. `LicensesScreen` and `LicenseTextScreen` use the same top bar as `AboutScreen`, and the app passes the groups and reads each license text from its own resources. All three take `contentPadding` for the list (default: `Space.ScreenMargin` at the sides, 8 dp at the top and bottom). An app with a floating bar adds the bar height to the bottom, so the last row can scroll above the bar.
 
 - `openLink(context, uri)` opens only `https`, `http`, `mailto` and `tel` links, as a browsable intent. It drops `intent:`, `file:`, `content:` and other schemes, and returns false when it drops the link or no app handles it. Use it for every link that comes from outside the app.
 - `rememberTimeFormatter()` formats clock times in the current locale and follows the system 12/24-hour setting while the app runs. `formatListDate(instant, timeFormatter)` shows the time today, the month and day this year, else the short date. Pass `rememberTimeFormatter()` as `timeFormatter`; a formatter with `B` in its pattern throws before Android 14. `dayGroup` returns `Today`, `Yesterday` or `Earlier` for list headings; the app passes the words.
@@ -228,6 +236,16 @@ uv run tools/test_gen_color_schemes.py
 
 - `./gradlew build` compiles all modules, runs lint, the unit tests, and the screenshot tests. The screenshot tests use Robolectric and Roborazzi, and compare each component in light, dark and 200 % font scale with the images in `ui/src/test/screenshots/` and `update/src/test/screenshots/`. To record new images after an intended change, add `-Proborazzi.test.record=true` to `./gradlew :ui:testDebugUnitTest :update:testDebugUnitTest`.
 - `uv run tools/test_gen_color_schemes.py` checks the color generator: a round trip for seed `#3D5A98`, the package rules and name checks.
+
+</details>
+
+<details>
+<summary><b>API checks and releases</b></summary>
+
+- `theme/api.txt`, `ui/api.txt` and `update/api.txt` list the public API. `./gradlew build` fails when a change breaks it. After an intended API change, run `./gradlew metalavaGenerateSignatureRelease` and commit the files.
+- The version is `VERSION_NAME` in `gradle.properties`.
+- `./gradlew publishToMavenCentral` uploads a signed release. Then publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments). It needs the verified namespace `io.github.kacigaya`, a published GPG key, and these values in `~/.gradle/gradle.properties` or as `ORG_GRADLE_PROJECT_` environment variables: `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey` and `signingInMemoryKeyPassword`.
+- To test without a key, run `./gradlew publishToMavenLocal -PsignAllPublications=false`.
 
 </details>
 

@@ -1,6 +1,6 @@
 # kit
 
-Shared Jetpack Compose design system for light-sky, muzik, velin, itivio and cirvue. `README.md` has the API, the install steps and the rules.
+Public Jetpack Compose UI library (GPL-3.0-or-later), also used by light-sky, muzik, velin, itivio and cirvue. Published as `io.github.kacigaya:kit-theme`, `kit-ui` and `kit-update`; the Kotlin packages are `app.kit.*`. Not on Maven Central yet. `README.md` has the API, the install steps and the rules.
 
 ## Toolchain
 
@@ -12,7 +12,9 @@ Shared Jetpack Compose design system for light-sky, muzik, velin, itivio and cir
 ## Commands
 
 ```sh
-./gradlew build                                          # compile, lint, unit and screenshot tests
+./gradlew build                                          # compile, lint, API check, unit and screenshot tests
+./gradlew metalavaGenerateSignatureRelease               # write */api.txt again after an intended API change
+./gradlew publishToMavenLocal -PsignAllPublications=false   # test the artifacts without a GPG key
 ./gradlew :theme:testDebugUnitTest                       # contrast mapping, readableOn, generated brand, KitTheme schemes, ScreenMargin, night mode, forced dark opt-out
 ./gradlew :ui:testDebugUnitTest                          # BackCard and component behavior, openLink, time text, screenshots compared with ui/src/test/screenshots/
 ./gradlew :update:testDebugUnitTest                      # release parsing, download checks, UpdateController, dialog screenshots
@@ -26,15 +28,17 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 - `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` and `res/values-v36/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
 - `ui/`: one file per component group. Tests in `ui/src/test/`, reference images in `ui/src/test/screenshots/`.
 - `update/`: `GitHubUpdates.kt` (`UpdateSource`, release parsing, verified download over `HttpURLConnection`), `UpdateController.kt` (state, 24 h interval), `UpdateDialog.kt` (`UpdateDialog`, `UpdateCheckRow`), manifest with the install permission and FileProvider. Ported from muzik's `Updates.kt`, `UpdateModel.kt` and `UpdateDialog.kt`. `TestBrand.kt` is a generated copy of the ui one.
-- `ui/src/main/res/drawable-nodpi/kit_developer_avatar.webp`: developer avatar for `AboutDeveloperRow` (GitHub avatar, 256 px WebP, about 7 KB).
+- `gradle.properties`: group, version and shared POM values. `<module>/gradle.properties`: artifact name and description. `<module>/api.txt`: public API signatures.
 - `tools/gen_color_schemes.py`: ported from velin. `SampleBrand.kt` (theme tests) and `TestBrand.kt` (ui and update tests) are generated from seed `#3D5A98` and match velin's `Color.kt`.
 
 ## Rules
 
 - Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow` and the license screens come from a mockup the owner approved.
 - Do not modify the apps from this repo.
+- Keep app and owner content (avatars, names, links) out of the modules. Apps pass it in.
+- The API check uses Metalava, because Kotlin 2.5.0 `abiValidation` does not work with the built-in Kotlin of AGP 9.5.3.
 - `:update` is the only module with state and network access. The owner approved it. Keep `:theme` and `:ui` stateless.
 - itivio's bottom-card screen motion stays in itivio.
 - Lint reports six "newer version available" notices (Gradle 9.9.4, navigationevent 1.2.0, activity-compose 1.13.1, lifecycle-runtime-compose, core 1.20.0, Roborazzi 1.82.0). The versions match the apps on purpose. core 1.19.0 and lifecycle 2.10.0 are the versions the build resolves through Compose today.
 - Screenshots: Robolectric SDK 35, `en-rGB-w412dp-h915dp-xhdpi`, NATIVE graphics, color distance 0.02. Each component has `light`, `dark` and `font200` images. After a UI change, record, inspect, then run `./gradlew build`.
-- The Allo font file is unmodified upstream Allo (SHA-256 `216d1457…3c75`, the same file as light-sky). Keep `licenses/Allo-OFL.txt` with it.
+- The Allo font file is unmodified upstream Allo (SHA-256 `216d1457…3c75`, the same file as light-sky). Keep `licenses/Allo-OFL.txt` with it. `theme/build.gradle.kts` packs every file in `licenses/` into the AAR.

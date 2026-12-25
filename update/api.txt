@@ -1,0 +1,155 @@
+// Signature format: 4.0
+package app.kit.update {
+
+  public final class AppUpdate {
+    ctor public AppUpdate(String version, String notes, String apkUrl, String sumsUrl);
+    method public String component1();
+    method public String component2();
+    method public String component3();
+    method public String component4();
+    method public app.kit.update.AppUpdate copy(optional String version, optional String notes, optional String apkUrl, optional String sumsUrl);
+    method @InaccessibleFromKotlin public String getApkUrl();
+    method @InaccessibleFromKotlin public String getNotes();
+    method @InaccessibleFromKotlin public String getSumsUrl();
+    method @InaccessibleFromKotlin public String getVersion();
+    property public String apkUrl;
+    property public String notes;
+    property public String sumsUrl;
+    property public String version;
+  }
+
+  public sealed exhaustive interface LastCheck {
+  }
+
+  public static final class LastCheck.Checking implements app.kit.update.LastCheck {
+    field public static final app.kit.update.LastCheck.Checking INSTANCE;
+  }
+
+  public static final class LastCheck.Done implements app.kit.update.LastCheck {
+    ctor public LastCheck.Done(long time);
+    method public long component1();
+    method public app.kit.update.LastCheck.Done copy(optional long time);
+    method @InaccessibleFromKotlin public long getTime();
+    property public long time;
+  }
+
+  public static final class LastCheck.Failed implements app.kit.update.LastCheck {
+    field public static final app.kit.update.LastCheck.Failed INSTANCE;
+  }
+
+  public static final class LastCheck.Never implements app.kit.update.LastCheck {
+    field public static final app.kit.update.LastCheck.Never INSTANCE;
+  }
+
+  public final class UpdateController {
+    ctor public UpdateController(android.content.Context context, kotlinx.coroutines.CoroutineScope scope, app.kit.update.UpdateSource source, String currentVersion);
+    method public void check(optional long now, optional boolean force);
+    method public void dismiss();
+    method @InaccessibleFromKotlin public kotlinx.coroutines.flow.StateFlow<app.kit.update.LastCheck> getLastCheck();
+    method @InaccessibleFromKotlin public kotlinx.coroutines.flow.StateFlow<app.kit.update.UpdateState> getState();
+    method public void install();
+    property public kotlinx.coroutines.flow.StateFlow<app.kit.update.LastCheck> lastCheck;
+    property public kotlinx.coroutines.flow.StateFlow<app.kit.update.UpdateState> state;
+    field public static final app.kit.update.UpdateController.Companion Companion;
+  }
+
+  public static final class UpdateController.Companion {
+  }
+
+  public final class UpdateControllerKt {
+    property public static long UPDATE_CHECK_INTERVAL_MS;
+    field public static final long UPDATE_CHECK_INTERVAL_MS = 86400000L; // 0x5265c00L
+  }
+
+  public final class UpdateDialogKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateCheckRow(String title, String status, boolean checking, String checkLabel, String checkDescription, androidx.compose.ui.graphics.painter.Painter checkIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onCheck, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void UpdateDialog(app.kit.update.UpdateState state, app.kit.update.UpdateStrings strings, androidx.compose.ui.graphics.painter.Painter icon, kotlin.jvm.functions.Function0<kotlin.Unit> onUpdate, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, optional androidx.compose.ui.Modifier modifier);
+  }
+
+  public final class UpdateFileProvider extends androidx.core.content.FileProvider {
+    ctor public UpdateFileProvider();
+  }
+
+  public final class UpdateSource {
+    ctor public UpdateSource(String owner, String repo, String userAgent, optional String sumsName, kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> apkName);
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> getApkName();
+    method @InaccessibleFromKotlin public String getOwner();
+    method @InaccessibleFromKotlin public String getRepo();
+    method @InaccessibleFromKotlin public String getSumsName();
+    method @InaccessibleFromKotlin public String getUserAgent();
+    property public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> apkName;
+    property public String owner;
+    property public String repo;
+    property public String sumsName;
+    property public String userAgent;
+  }
+
+  public sealed exhaustive interface UpdateState {
+  }
+
+  public static final class UpdateState.Available implements app.kit.update.UpdateState {
+    ctor public UpdateState.Available(app.kit.update.AppUpdate update);
+    method public app.kit.update.AppUpdate component1();
+    method public app.kit.update.UpdateState.Available copy(optional app.kit.update.AppUpdate update);
+    method @InaccessibleFromKotlin public app.kit.update.AppUpdate getUpdate();
+    property public app.kit.update.AppUpdate update;
+  }
+
+  public static final class UpdateState.Downloading implements app.kit.update.UpdateState {
+    ctor public UpdateState.Downloading(app.kit.update.AppUpdate update, float progress);
+    method public app.kit.update.AppUpdate component1();
+    method public float component2();
+    method public app.kit.update.UpdateState.Downloading copy(optional app.kit.update.AppUpdate update, optional float progress);
+    method @InaccessibleFromKotlin public float getProgress();
+    method @InaccessibleFromKotlin public app.kit.update.AppUpdate getUpdate();
+    property public float progress;
+    property public app.kit.update.AppUpdate update;
+  }
+
+  public static final class UpdateState.Failed implements app.kit.update.UpdateState {
+    ctor public UpdateState.Failed(app.kit.update.AppUpdate update);
+    method public app.kit.update.AppUpdate component1();
+    method public app.kit.update.UpdateState.Failed copy(optional app.kit.update.AppUpdate update);
+    method @InaccessibleFromKotlin public app.kit.update.AppUpdate getUpdate();
+    property public app.kit.update.AppUpdate update;
+  }
+
+  public static final class UpdateState.None implements app.kit.update.UpdateState {
+    field public static final app.kit.update.UpdateState.None INSTANCE;
+  }
+
+  public static final class UpdateState.Ready implements app.kit.update.UpdateState {
+    ctor public UpdateState.Ready(app.kit.update.AppUpdate update, java.io.File file);
+    method public app.kit.update.AppUpdate component1();
+    method public java.io.File component2();
+    method public app.kit.update.UpdateState.Ready copy(optional app.kit.update.AppUpdate update, optional java.io.File file);
+    method @InaccessibleFromKotlin public java.io.File getFile();
+    method @InaccessibleFromKotlin public app.kit.update.AppUpdate getUpdate();
+    property public java.io.File file;
+    property public app.kit.update.AppUpdate update;
+  }
+
+  public final class UpdateStrings {
+    ctor public UpdateStrings(kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> title, String message, String update, String install, String tryAgain, String later, String cancel, kotlin.jvm.functions.Function1<? super java.lang.Integer,java.lang.String> downloading, String failed);
+    method @InaccessibleFromKotlin public String getCancel();
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> getDownloading();
+    method @InaccessibleFromKotlin public String getFailed();
+    method @InaccessibleFromKotlin public String getInstall();
+    method @InaccessibleFromKotlin public String getLater();
+    method @InaccessibleFromKotlin public String getMessage();
+    method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> getTitle();
+    method @InaccessibleFromKotlin public String getTryAgain();
+    method @InaccessibleFromKotlin public String getUpdate();
+    property public String cancel;
+    property public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> downloading;
+    property public String failed;
+    property public String install;
+    property public String later;
+    property public String message;
+    property public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> title;
+    property public String tryAgain;
+    property public String update;
+  }
+
+}
+
