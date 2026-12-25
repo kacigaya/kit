@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -241,7 +242,7 @@ class ScreenshotTest(private val variant: String) {
     @Test
     fun aboutDeveloperRow() = capture("about-developer-row") {
         val dot = rememberVectorPainter(Dot)
-        AboutDeveloperRow("Gaya KACI", "github.com/kacigaya", dot, {})
+        AboutDeveloperRow("Gaya KACI", "github.com/kacigaya", ColorPainter(Color(0xFF3D5A98)), dot, {})
     }
 
     @Test

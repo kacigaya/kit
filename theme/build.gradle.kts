@@ -1,6 +1,20 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.maven.publish)
+    alias(libs.plugins.metalava)
+}
+
+mavenPublishing {
+    pom {
+        licenses {
+            license {
+                name = "OFL-1.1"
+                url = "https://openfontlicense.org"
+                comments = "Allo font"
+            }
+        }
+    }
 }
 
 android {

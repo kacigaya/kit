@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -170,7 +169,7 @@ fun AboutLinkRow(
 }
 
 /**
- * The developer row, [index] of [count] in its group: kit's bundled avatar in a 56 dp
+ * The developer row, [index] of [count] in its group: [avatar] in a 56 dp
  * [MaterialShapes.Cookie9Sided] that morphs to a circle while pressed, then [name] and [summary].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -178,6 +177,7 @@ fun AboutLinkRow(
 fun AboutDeveloperRow(
     name: String,
     summary: String,
+    avatar: Painter,
     openIcon: Painter,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -199,7 +199,7 @@ fun AboutDeveloperRow(
         interactionSource = interactionSource,
         leadingContent = {
             Image(
-                painterResource(R.drawable.kit_developer_avatar),
+                avatar,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp).clip(MorphShape(morph, progress)),
                 contentScale = ContentScale.Crop,

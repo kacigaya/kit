@@ -1,0 +1,80 @@
+// Signature format: 4.0
+package app.kit.theme {
+
+  @androidx.compose.runtime.Immutable public final class KitBrand {
+    ctor public KitBrand(androidx.compose.material3.ColorScheme light, androidx.compose.material3.ColorScheme dark, androidx.compose.material3.ColorScheme lightMediumContrast, androidx.compose.material3.ColorScheme darkMediumContrast, androidx.compose.material3.ColorScheme lightHighContrast, androidx.compose.material3.ColorScheme darkHighContrast, optional float rond);
+    method public androidx.compose.material3.ColorScheme component1();
+    method public androidx.compose.material3.ColorScheme component2();
+    method public androidx.compose.material3.ColorScheme component3();
+    method public androidx.compose.material3.ColorScheme component4();
+    method public androidx.compose.material3.ColorScheme component5();
+    method public androidx.compose.material3.ColorScheme component6();
+    method public float component7();
+    method public app.kit.theme.KitBrand copy(optional androidx.compose.material3.ColorScheme light, optional androidx.compose.material3.ColorScheme dark, optional androidx.compose.material3.ColorScheme lightMediumContrast, optional androidx.compose.material3.ColorScheme darkMediumContrast, optional androidx.compose.material3.ColorScheme lightHighContrast, optional androidx.compose.material3.ColorScheme darkHighContrast, optional float rond);
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getDark();
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getDarkHighContrast();
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getDarkMediumContrast();
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getLight();
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getLightHighContrast();
+    method @InaccessibleFromKotlin public androidx.compose.material3.ColorScheme getLightMediumContrast();
+    method @InaccessibleFromKotlin public float getRond();
+    property public androidx.compose.material3.ColorScheme dark;
+    property public androidx.compose.material3.ColorScheme darkHighContrast;
+    property public androidx.compose.material3.ColorScheme darkMediumContrast;
+    property public androidx.compose.material3.ColorScheme light;
+    property public androidx.compose.material3.ColorScheme lightHighContrast;
+    property public androidx.compose.material3.ColorScheme lightMediumContrast;
+    property public float rond;
+  }
+
+  public final class KitEasing {
+    method @InaccessibleFromKotlin public androidx.compose.animation.core.CubicBezierEasing getBackGesture();
+    method @InaccessibleFromKotlin public androidx.compose.animation.core.CubicBezierEasing getEmphasizedAccelerate();
+    method @InaccessibleFromKotlin public androidx.compose.animation.core.CubicBezierEasing getEmphasizedDecelerate();
+    property public androidx.compose.animation.core.CubicBezierEasing BackGesture;
+    property public androidx.compose.animation.core.CubicBezierEasing EmphasizedAccelerate;
+    property public androidx.compose.animation.core.CubicBezierEasing EmphasizedDecelerate;
+    field public static final app.kit.theme.KitEasing INSTANCE;
+  }
+
+  public final class KitThemeKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void KitTheme(app.kit.theme.KitBrand brand, optional app.kit.theme.ThemeMode themeMode, optional boolean dynamicColor, kotlin.jvm.functions.Function0<kotlin.Unit> content);
+  }
+
+  public final class NightModeKt {
+    method public static void setAppNightMode(android.content.Context context, app.kit.theme.ThemeMode themeMode);
+  }
+
+  public final class Space {
+    property public androidx.compose.ui.unit.Dp CardPadding;
+    property public androidx.compose.ui.unit.Dp ContentMaxWidth;
+    property public androidx.compose.ui.unit.Dp S12;
+    property public androidx.compose.ui.unit.Dp S16;
+    property public androidx.compose.ui.unit.Dp S2;
+    property public androidx.compose.ui.unit.Dp S24;
+    property public androidx.compose.ui.unit.Dp S32;
+    property public androidx.compose.ui.unit.Dp S4;
+    property public androidx.compose.ui.unit.Dp S48;
+    property public androidx.compose.ui.unit.Dp S8;
+    property @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable public androidx.compose.ui.unit.Dp ScreenMargin;
+    field public static final app.kit.theme.Space INSTANCE;
+  }
+
+  public enum ThemeMode {
+    enum_constant public static final app.kit.theme.ThemeMode Dark;
+    enum_constant public static final app.kit.theme.ThemeMode Light;
+    enum_constant public static final app.kit.theme.ThemeMode System;
+  }
+
+  public final class TokensKt {
+    method @KotlinOnly public static androidx.compose.ui.graphics.Color readableOn(androidx.compose.ui.graphics.Color container, optional androidx.compose.ui.graphics.Color? preferred);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static androidx.compose.ui.unit.Dp screenCornerRadius();
+  }
+
+  public final class TypographyKt {
+    method public static androidx.compose.ui.text.font.FontFamily alloFamily(float opticalSize, float rond);
+    method public static androidx.compose.material3.Typography kitTypography(float rond);
+  }
+
+}
+
