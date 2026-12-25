@@ -11,6 +11,8 @@
 
 </div>
 
+Documentation: [kacigaya.github.io/kit](https://kacigaya.github.io/kit/)
+
 A Material 3 Expressive UI library for Jetpack Compose: a theme, typography, tokens and stateless components. Its code comes from five Android apps: light-sky, muzik, velin, itivio and cirvue.
 
 - `:theme` (`io.github.kacigaya:kit-theme`): `KitTheme`, `KitBrand`, `ThemeMode`, Allo typography, tokens.
