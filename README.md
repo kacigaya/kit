@@ -8,7 +8,6 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-m3e.svg"><img src="assets/readme/light/badge-m3e.svg" alt="Material 3 Expressive"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-allo.svg"><img src="assets/readme/light/badge-allo.svg" alt="Allo typeface"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/badge-submodule.svg"><img src="assets/readme/light/badge-submodule.svg" alt="Git submodule"></picture>
 
 </div>
 
@@ -47,7 +46,7 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 
 <h2 id="install"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-install.svg"><img src="assets/readme/light/h-install.svg" alt="Install"></picture></h2>
 
-Version 0.1.0 is not on Maven Central yet. Until its release, use the Git submodule below. After the release, add the modules you need to `app/build.gradle.kts`:
+kit is on [Maven Central](https://central.sonatype.com/artifact/io.github.kacigaya/kit-ui). Add the modules you need to `app/build.gradle.kts`:
 
 ```kotlin
 dependencies {
@@ -65,7 +64,7 @@ Requirements for the app:
 
 ### Git submodule
 
-To build kit from source, add it as a Git submodule at `<app>/kit` and include its build.
+You need this only to change kit together with your app. Add kit as a Git submodule at `<app>/kit` and include its build.
 
 ```sh
 git submodule add https://github.com/kacigaya/kit.git kit

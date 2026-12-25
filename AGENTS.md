@@ -1,6 +1,6 @@
 # kit
 
-Public Jetpack Compose UI library (GPL-3.0-or-later), also used by light-sky, muzik, velin, itivio and cirvue. Published as `io.github.kacigaya:kit-theme`, `kit-ui` and `kit-update`; the Kotlin packages are `app.kit.*`. Not on Maven Central yet. `README.md` has the API, the install steps and the rules.
+Public Jetpack Compose UI library (GPL-3.0-or-later), also used by light-sky, muzik, velin, itivio and cirvue. Published as `io.github.kacigaya:kit-theme`, `kit-ui` and `kit-update`; the Kotlin packages are `app.kit.*`. Maven Central has 0.1.0. A published version cannot change, so bump `VERSION_NAME` before each release. `README.md` has the API, the install steps and the rules.
 
 ## Toolchain
 
