@@ -87,6 +87,8 @@ fun SettingsGroup(
 /**
  * One segmented settings row, [index] of [count] in its group. With [onCheckedChange], the whole
  * row is a switch for [checked]; with [onClick], a button; otherwise it only shows information.
+ * With [plainIcon], the icon has no tile: 20 dp in `onSurfaceVariant`, and [tileColor] and
+ * [iconColor] do not apply.
  */
 @Composable
 fun SettingsRow(
@@ -99,13 +101,23 @@ fun SettingsRow(
     enabled: Boolean = true,
     tileColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     iconColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    plainIcon: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     checked: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index, count)
-    val tile: (@Composable () -> Unit)? = icon?.let { { IconTile(it, Modifier.size(40.dp).alpha(if (enabled) 1f else DisabledAlpha), tileColor, iconColor) } }
+    val alpha = if (enabled) 1f else DisabledAlpha
+    val tile: (@Composable () -> Unit)? = icon?.let {
+        {
+            if (plainIcon) {
+                Icon(it, contentDescription = null, Modifier.size(20.dp).alpha(alpha), MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                IconTile(it, Modifier.size(40.dp).alpha(alpha), tileColor, iconColor)
+            }
+        }
+    }
     val supporting: (@Composable () -> Unit)? = summary?.let { { Text(it) } }
     val headline: @Composable () -> Unit = { Text(title, style = MaterialTheme.typography.titleMedium) }
     val colors = ListItemDefaults.segmentedColors(
