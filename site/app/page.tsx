@@ -142,7 +142,7 @@ export default function Home() {
           <div>
             <h2 id="apps-title">One About screen, three apps</h2>
             <p>
-              kit started as the shared code of real apps. These screens use the same component. The colors, icons and texts come from each app.
+              kit started as the shared code of real apps. These pictures show the same component of kit 0.4.0 in each app. The colors, icons and texts come from the app.
             </p>
             <p>kit contains no texts and no icons. Your app passes them, so you can translate every word.</p>
           </div>

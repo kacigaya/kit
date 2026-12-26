@@ -44,7 +44,7 @@ PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 
 - `app/content.ts` has all texts and code samples. When a public API or a component changes, update it.
 - `scripts/assets.mjs` runs before the tests and the build. It copies the light and dark images from `ui/` and `update/` and makes `logo.svg` from `assets/icons/kit.svg`. The version comes from `VERSION_NAME`.
-- `public/apps/`: screenshots from the tests of muzik, light-sky and itivio, 564 px wide JPEG.
+- `public/apps/`: HTML mockups of muzik, light-sky and itivio in the design of kit 0.4.0, 564 x 1222 px JPEG. The apps still use kit 0.2.0. When an app updates, replace its mockups with screenshots from its tests.
 - `app/fonts/`: Allo with `ROND` 50, Latin only, made with fontTools from `allo_variable.ttf`. Keep `OFL.txt` with it.
 - `app/highlight.ts`: colors the Kotlin and shell samples at build time.
 - `app/tokens.css`: the light and dark schemes of the test brand, seed `#3D5A98`.
