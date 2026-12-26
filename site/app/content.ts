@@ -135,7 +135,7 @@ export const entries: Entry[] = [
         title = "Crossfade",
         value = crossfade,
         onValueChange = { crossfade = it },
-        valueText = "${crossfade.toInt()} s",
+        valueText = "\${crossfade.toInt()} s",
         valueRange = 0f..12f,
         steps = 11,
         icon = fadeIcon,
@@ -175,7 +175,7 @@ export const entries: Entry[] = [
         ),
     ),
 )`,
-    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "A menu with three sort orders and, after a gap, a Downloaded first option", tall: true }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
+    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "A menu with three sort orders and, after a gap, a Downloaded first option" }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
   },
   {
     id: "dialogs",

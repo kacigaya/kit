@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -108,7 +109,7 @@ class ScreenshotTest(private val variant: String) {
         node.captureRoboImage("src/test/screenshots/$name-$variant.png", roborazziOptions = options)
     }
 
-    private fun captureWindows(name: String, content: @Composable () -> Unit) {
+    private fun captureWindows(name: String, popup: Boolean = false, content: @Composable () -> Unit) {
         if (variant == "font200") RuntimeEnvironment.setFontScale(2f)
         compose.setContent {
             KitTheme(TestBrand, if (variant == "dark") ThemeMode.Dark else ThemeMode.Light, dynamicColor = false) {
@@ -116,7 +117,8 @@ class ScreenshotTest(private val variant: String) {
             }
         }
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/$name-$variant.png", options)
+        val path = "src/test/screenshots/$name-$variant.png"
+        if (popup) compose.onNode(isPopup()).captureRoboImage(path, roborazziOptions = options) else captureScreenRoboImage(path, options)
     }
 
     @Test
@@ -334,7 +336,7 @@ class ScreenshotTest(private val variant: String) {
             title = "Night drive",
             summary = "42 songs",
             icon = dot,
-            primary = listOf(SheetAction("Play next", dot) {}, SheetAction("Queue", dot) {}),
+            primary = rememberVectorPainter(Dot).let { listOf(SheetAction("Play next", it) {}, SheetAction("Queue", it) {}) },
             actions = listOf(
                 SheetAction("Download", dot, summary = "Not available offline", enabled = false) {},
                 SheetAction("Rename", dot) {},
@@ -411,7 +413,7 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
-    fun choiceMenu() = captureWindows("choice-menu") {
+    fun choiceMenu() = captureWindows("choice-menu", popup = true) {
         Box(Modifier.padding(16.dp)) {
             ChoiceMenu(
                 expanded = true,

@@ -77,7 +77,10 @@ class ExpressiveTest {
             }
         }
         compose.onNodeWithText("Download").assertIsNotEnabled()
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithText("Delete").performClick().performClick()
+        assertEquals(emptyList<String>(), calls)
+        compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertEquals(listOf("dismiss", "delete"), calls)
         compose.onNodeWithText("Play next").assertDoesNotExist()
@@ -256,6 +259,7 @@ class ExpressiveTest {
             }
         }
         compose.onNodeWithContentDescription("Add").performClick()
+        compose.waitForIdle()
         assertEquals(true, open.value)
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
