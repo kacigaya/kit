@@ -62,8 +62,8 @@ kit is on [Maven Central](https://central.sonatype.com/artifact/io.github.kaciga
 
 ```kotlin
 dependencies {
-    implementation("io.github.kacigaya:kit-ui:0.4.0")
-    implementation("io.github.kacigaya:kit-update:0.4.0") // only for the in-app update check
+    implementation("io.github.kacigaya:kit-ui:0.4.1")
+    implementation("io.github.kacigaya:kit-update:0.4.1") // only for the in-app update check
 }
 ```
 
