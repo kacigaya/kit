@@ -161,6 +161,7 @@ fun SettingsRow(
             enabled = enabled,
             shapes = shapes,
             colors = colors,
+            verticalAlignment = Alignment.CenterVertically,
             leadingContent = tile,
             supportingContent = supporting,
             trailingContent = trailing ?: {
@@ -179,6 +180,7 @@ fun SettingsRow(
             enabled = enabled,
             shapes = shapes,
             colors = colors,
+            verticalAlignment = Alignment.CenterVertically,
             leadingContent = tile,
             supportingContent = supporting,
             trailingContent = trailing,
@@ -189,6 +191,7 @@ fun SettingsRow(
             enabled = enabled,
             shapes = shapes,
             colors = colors,
+            verticalAlignment = Alignment.CenterVertically,
             leadingContent = tile,
             supportingContent = supporting,
             trailingContent = trailing,

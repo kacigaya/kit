@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +62,30 @@ class BehaviorTest {
         resolver.notifyChange(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), null)
         shadowOf(Looper.getMainLooper()).idle()
         compose.waitForIdle()
+    }
+
+    @Test
+    fun settingsRowCentersItsContentWhenTheSummaryWraps() {
+        val dot = ColorPainter(Color.Black)
+        compose.setContent {
+            KitTheme(TestBrand, ThemeMode.Light, dynamicColor = false) {
+                SettingsRow(
+                    "Offline mode",
+                    Modifier.width(300.dp).testTag("row"),
+                    summary = "Watch movies and series without a connection to the server",
+                    icon = dot,
+                    trailing = { Icon(dot, "Open", Modifier.size(20.dp)) },
+                    onClick = {},
+                )
+            }
+        }
+        val row = compose.onNodeWithTag("row").getBoundsInRoot()
+        val trailing = compose.onNodeWithContentDescription("Open", useUnmergedTree = true).getBoundsInRoot()
+        val title = compose.onNodeWithText("Offline mode", useUnmergedTree = true).getBoundsInRoot()
+        val summary = compose.onNodeWithText("Watch movies", substring = true, useUnmergedTree = true).getBoundsInRoot()
+        assertTrue(row.height >= 88.dp)
+        assertEquals(row.height.value / 2, (trailing.top + trailing.bottom).value / 2 - row.top.value, 1f)
+        assertEquals((title.top - row.top).value, (row.bottom - summary.bottom).value, 1f)
     }
 
     @Test
