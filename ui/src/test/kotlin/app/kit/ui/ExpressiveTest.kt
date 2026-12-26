@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -102,7 +103,7 @@ class ExpressiveTest {
         show {
             NameDialog("Rename", "Name", "Save", "Cancel", icon, "Clear", { names += it }, {}, initial = "Focus", limit = NameLimit(8, "Too long"))
         }
-        val field = compose.onNode(hasSetTextAction())
+        val field = compose.onNode(hasSetTextAction()).assertIsFocused()
         compose.onNodeWithText("Save").assertIsEnabled()
         compose.onNodeWithContentDescription("Clear").performClick()
         compose.onNodeWithText("Save").assertIsNotEnabled()
@@ -180,9 +181,11 @@ class ExpressiveTest {
         numberField({ value.intValue }) { value.intValue = it }
         val field = compose.onNodeWithContentDescription("Minutes")
         field.assert(hasStateDescription("30"))
-        compose.runOnIdle { value.intValue = 45 }
-        compose.waitForIdle()
-        field.assert(hasStateDescription("45"))
+        for (number in listOf(45, 30, 45)) {
+            compose.runOnIdle { value.intValue = number }
+            compose.waitForIdle()
+            field.assert(hasStateDescription("$number"))
+        }
         field.performTouchInput { down(center); moveBy(Offset(0f, -height * 0.7f)); up() }
         compose.waitForIdle()
         field.assert(hasStateDescription(value.intValue.toString()))

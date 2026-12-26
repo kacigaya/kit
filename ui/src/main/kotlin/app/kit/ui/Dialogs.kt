@@ -93,7 +93,6 @@ fun NameDialog(
 ) {
     val state = rememberTextFieldState(initial, TextRange(0, initial.length))
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     val name = state.text.trim().toString()
     val tooLong = limit != null && name.length > limit.max
     val valid = name.isNotEmpty() && !tooLong
@@ -103,6 +102,7 @@ fun NameDialog(
         modifier = modifier,
         title = { Text(title) },
         text = {
+            LaunchedEffect(Unit) { focus.requestFocus() }
             TextField(
                 state = state,
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
