@@ -48,7 +48,11 @@ import app.kit.theme.Space
 import app.kit.ui.SettingsRow
 import app.kit.ui.rememberMorphShape
 
-/** The texts of [UpdateSheet] and [UpdateCheckRow]. kit has no strings, so the app passes them. [hide] closes the sheet while the download continues. */
+/**
+ * The texts of [UpdateSheet] and [UpdateCheckRow]. kit has no strings, so the app passes them. [downloadingUnknown] shows
+ * while the size of the download is unknown, and [verifying] while the downloaded file is checked. [hide] closes the
+ * sheet while the download continues.
+ */
 class UpdateStrings(
     val title: (version: String) -> String,
     val message: String,
@@ -59,6 +63,8 @@ class UpdateStrings(
     val cancel: String,
     val downloading: (percent: Int) -> String,
     val failed: String,
+    val downloadingUnknown: String,
+    val verifying: String,
     val hide: String = later,
 )
 
@@ -77,6 +83,12 @@ private val UpdateState.offer: AppUpdate?
         is UpdateState.Failed -> update
         is UpdateState.Ready -> update
     }
+
+internal fun UpdateStrings.status(state: UpdateState.Downloading): String = when {
+    state.verifying -> verifying
+    state.progress == null -> downloadingUnknown
+    else -> downloading((state.progress * 100).toInt())
+}
 
 private fun UpdateStrings.action(state: UpdateState) = when (state) {
     is UpdateState.Failed -> tryAgain
@@ -142,13 +154,16 @@ fun UpdateSheet(
             if (notes.isNotEmpty()) {
                 Text(notes, Modifier.fillMaxWidth().padding(top = Space.S16), style = MaterialTheme.typography.bodyLarge)
             }
-            val status = Modifier.fillMaxWidth().padding(top = Space.S8).semantics { liveRegion = LiveRegionMode.Polite }
+            val status = Modifier.fillMaxWidth().padding(top = Space.S8)
+            val announced = status.semantics { liveRegion = LiveRegionMode.Polite }
             when (state) {
                 is UpdateState.Downloading -> {
-                    LinearWavyProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = Space.S16))
-                    Text(strings.downloading((state.progress * 100).toInt()), status, style = MaterialTheme.typography.labelLarge)
+                    val bar = Modifier.fillMaxWidth().padding(top = Space.S16)
+                    val progress = state.progress
+                    if (progress == null) LinearWavyProgressIndicator(bar) else LinearWavyProgressIndicator({ progress }, bar)
+                    Text(strings.status(state), if (progress == null) announced else status, style = MaterialTheme.typography.labelLarge)
                 }
-                is UpdateState.Failed -> Text(strings.failed, status, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                is UpdateState.Failed -> Text(strings.failed, announced, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 else -> Unit
             }
             val height = ButtonDefaults.MediumContainerHeight
@@ -205,12 +220,13 @@ fun UpdateCheckRow(
         trailing = {
             Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                 when {
-                    state is UpdateState.Downloading -> CircularWavyProgressIndicator(
-                        progress = { state.progress },
-                        modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onShow).semantics {
-                            contentDescription = strings.downloading((state.progress * 100).toInt())
-                        },
-                    )
+                    state is UpdateState.Downloading -> {
+                        val ring = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onShow).semantics {
+                            contentDescription = strings.status(state)
+                        }
+                        val progress = state.progress
+                        if (progress == null) CircularWavyProgressIndicator(ring) else CircularWavyProgressIndicator({ progress }, ring)
+                    }
                     state != UpdateState.None -> Button(
                         onClick = onShow,
                         modifier = Modifier.heightIn(height),

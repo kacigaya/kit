@@ -101,14 +101,17 @@ package app.kit.update {
   }
 
   public static final class UpdateState.Downloading implements app.kit.update.UpdateState {
-    ctor public UpdateState.Downloading(app.kit.update.AppUpdate update, float progress);
+    ctor public UpdateState.Downloading(app.kit.update.AppUpdate update, Float? progress, optional boolean verifying);
     method public app.kit.update.AppUpdate component1();
-    method public float component2();
-    method public app.kit.update.UpdateState.Downloading copy(optional app.kit.update.AppUpdate update, optional float progress);
-    method @InaccessibleFromKotlin public float getProgress();
+    method public Float? component2();
+    method public boolean component3();
+    method public app.kit.update.UpdateState.Downloading copy(optional app.kit.update.AppUpdate update, optional Float? progress, optional boolean verifying);
+    method @InaccessibleFromKotlin public Float? getProgress();
     method @InaccessibleFromKotlin public app.kit.update.AppUpdate getUpdate();
-    property public float progress;
+    method @InaccessibleFromKotlin public boolean getVerifying();
+    property public Float? progress;
     property public app.kit.update.AppUpdate update;
+    property public boolean verifying;
   }
 
   public static final class UpdateState.Failed implements app.kit.update.UpdateState {
@@ -135,9 +138,10 @@ package app.kit.update {
   }
 
   public final class UpdateStrings {
-    ctor public UpdateStrings(kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> title, String message, String update, String install, String tryAgain, String later, String cancel, kotlin.jvm.functions.Function1<? super java.lang.Integer,java.lang.String> downloading, String failed, optional String hide);
+    ctor public UpdateStrings(kotlin.jvm.functions.Function1<? super java.lang.String,java.lang.String> title, String message, String update, String install, String tryAgain, String later, String cancel, kotlin.jvm.functions.Function1<? super java.lang.Integer,java.lang.String> downloading, String failed, String downloadingUnknown, String verifying, optional String hide);
     method @InaccessibleFromKotlin public String getCancel();
     method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> getDownloading();
+    method @InaccessibleFromKotlin public String getDownloadingUnknown();
     method @InaccessibleFromKotlin public String getFailed();
     method @InaccessibleFromKotlin public String getHide();
     method @InaccessibleFromKotlin public String getInstall();
@@ -146,8 +150,10 @@ package app.kit.update {
     method @InaccessibleFromKotlin public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> getTitle();
     method @InaccessibleFromKotlin public String getTryAgain();
     method @InaccessibleFromKotlin public String getUpdate();
+    method @InaccessibleFromKotlin public String getVerifying();
     property public String cancel;
     property public kotlin.jvm.functions.Function1<java.lang.Integer,java.lang.String> downloading;
+    property public String downloadingUnknown;
     property public String failed;
     property public String hide;
     property public String install;
@@ -156,6 +162,7 @@ package app.kit.update {
     property public kotlin.jvm.functions.Function1<java.lang.String,java.lang.String> title;
     property public String tryAgain;
     property public String update;
+    property public String verifying;
   }
 
 }

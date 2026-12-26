@@ -51,6 +51,8 @@ private val Strings = UpdateStrings(
     cancel = "Cancel download",
     downloading = { "Downloading… $it%" },
     failed = "Could not download the update. Check your connection and try again.",
+    downloadingUnknown = "Downloading…",
+    verifying = "Verifying download…",
     hide = "Hide, keep downloading",
 )
 
@@ -98,6 +100,9 @@ class UpdateScreenshotTest(private val variant: String) {
 
     @Test
     fun downloading() = sheet("update-sheet-downloading", UpdateState.Downloading(Release, 0.4f))
+
+    @Test
+    fun downloadingUnknown() = sheet("update-sheet-downloading-unknown", UpdateState.Downloading(Release, null))
 
     @Test
     fun failed() = sheet("update-sheet-failed", UpdateState.Failed(Release))

@@ -1,6 +1,5 @@
 package app.kit.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,22 +21,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SplitButtonDefaults
-import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -48,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -131,9 +124,13 @@ private fun AboutHero(icon: Painter, appName: String, version: String, action: (
     }
 }
 
-/** The scaffold of [AboutScreen] and the license screens: a large top bar with a back button above a centered list. */
+/**
+ * The scaffold of a settings page, [AboutScreen] and the license screens: a large top bar with a back button and
+ * [actions], such as [RefreshButton], above a centered list. The title moves into the bar on scroll. [content] is
+ * usually one lazy item for each [SettingsGroup].
+ */
 @Composable
-internal fun KitScreen(
+fun KitScreen(
     title: String,
     backIcon: Painter,
     backLabel: String,
@@ -141,6 +138,7 @@ internal fun KitScreen(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = Space.ScreenMargin, vertical = Space.S8),
+    actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -150,7 +148,8 @@ internal fun KitScreen(
             LargeFlexibleTopAppBar(
                 title = { Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold) },
                 subtitle = subtitle?.let { { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(backIcon, backLabel) } },
+                navigationIcon = { IconButton(onBack, IconButtonDefaults.shapes()) { Icon(backIcon, backLabel) } },
+                actions = actions,
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -178,7 +177,7 @@ class ProjectLinks(repoUrl: String, version: String) {
     val privacy = "$source/blob/main/PRIVACY.md"
 }
 
-/** The [items] behind the arrow of [AboutWhatsNewButton]. [icon] is the arrow, and a screen reader gets [label]. */
+/** The [items] behind the arrow of [SplitButton] and [AboutWhatsNewButton]. [icon] is the arrow, and a screen reader gets [label]. */
 class AboutMenu(val label: String, val icon: Painter, val items: List<AboutMenuItem>)
 
 /** One action of [AboutMenu], such as "Check for updates". */
@@ -190,44 +189,13 @@ class AboutMenuItem(val label: String, val icon: Painter? = null, val onClick: (
  */
 @Composable
 fun AboutWhatsNewButton(label: String, openIcon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier, menu: AboutMenu? = null) {
-    val content: @Composable RowScope.() -> Unit = {
-        Icon(openIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Text(label, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
-    }
-    if (menu == null) {
-        FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = ButtonDefaults.ButtonWithIconContentPadding, content = content)
+    if (menu != null) {
+        SplitButton(label, onClick, menu, modifier, openIcon, tonal = true)
         return
     }
-    var expanded by remember { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec())
-    Box(modifier) {
-        SplitButtonLayout(
-            leadingButton = { SplitButtonDefaults.TonalLeadingButton(onClick = onClick, content = content) },
-            trailingButton = {
-                SplitButtonDefaults.TonalTrailingButton(
-                    checked = expanded,
-                    onCheckedChange = { expanded = it },
-                    modifier = Modifier.semantics { contentDescription = menu.label },
-                ) {
-                    Icon(menu.icon, contentDescription = null, Modifier.size(SplitButtonDefaults.TrailingIconSize).rotate(rotation))
-                }
-            },
-        )
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 1)) {
-                menu.items.forEachIndexed { index, item ->
-                    DropdownMenuItem(
-                        onClick = {
-                            expanded = false
-                            item.onClick()
-                        },
-                        text = { Text(item.label) },
-                        shape = MenuDefaults.itemShape(index, menu.items.size).shape,
-                        leadingIcon = item.icon?.let { { Icon(it, contentDescription = null, Modifier.size(20.dp)) } },
-                    )
-                }
-            }
-        }
+    FilledTonalButton(onClick, ButtonDefaults.shapes(), modifier, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+        Icon(openIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Text(label, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
 }
 

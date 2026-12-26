@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * What [UpdateSheet] and [UpdateCheckRow] show: nothing, a newer release, its download, a verified download in [Ready.file]
@@ -24,7 +24,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 sealed interface UpdateState {
     data object None : UpdateState
     data class Available(val update: AppUpdate) : UpdateState
-    data class Downloading(val update: AppUpdate, val progress: Float) : UpdateState
+
+    /** [progress] goes from 0 to 1. It is null while the size is unknown, and while [verifying], the check of the downloaded file. */
+    data class Downloading(val update: AppUpdate, val progress: Float?, val verifying: Boolean = false) : UpdateState
+
     data class Ready(val update: AppUpdate, val file: File) : UpdateState
     data class Failed(val update: AppUpdate) : UpdateState
 }
@@ -43,7 +46,7 @@ const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 /**
  * Checks [source] for a release newer than [currentVersion] (usually `BuildConfig.VERSION_NAME`),
  * downloads and verifies it, and opens the system installer. [scope] only sets the lifetime of the work, such as
- * `viewModelScope`. State changes run on the main thread. It stores the time of the last successful check in the `kit_updates` preferences.
+ * `viewModelScope`. State changes run on the main thread. It stores the time and the result of the last successful check in the `kit_updates` preferences.
  * The first controller in a process deletes downloads left from an earlier run.
  */
 class UpdateController(context: Context, private val scope: CoroutineScope, source: UpdateSource, private val currentVersion: String) {
@@ -60,9 +63,10 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
     /** Whether to show [UpdateSheet]. A found release shows it. [hide] and [show] change it, and the state stays. */
     val visible: StateFlow<Boolean> = _visible.asStateFlow()
     private var job: Job? = null
+    private var checked = false
 
     @VisibleForTesting internal var latestUpdate: suspend () -> AppUpdate? = { updates.latest(currentVersion) }
-    @VisibleForTesting internal var downloadUpdate: suspend (AppUpdate, suspend (Float) -> Unit) -> File = updates::download
+    @VisibleForTesting internal var downloadUpdate: suspend (AppUpdate, suspend (UpdateState.Downloading) -> Unit) -> File = updates::download
     @VisibleForTesting internal var installUpdate: (File) -> Unit = updates::install
 
     @VisibleForTesting internal val cleanup: Job? =
@@ -75,12 +79,14 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
     /**
      * Checks for a newer release, unless a check succeeded in the last [UPDATE_CHECK_INTERVAL_MS] and [force] is false.
      * It does nothing while a download is running. A verified download in [UpdateState.Ready] stays ready.
-     * It offers a hidden release again.
+     * It offers a hidden release again. If the last check found a release, the first check of this controller always
+     * runs, so the offer comes back at each launch until the user installs it.
      */
     fun check(now: Long = System.currentTimeMillis(), force: Boolean = false) {
         if (_lastCheck.value == LastCheck.Checking) return
         if (_state.value is UpdateState.Downloading) return
-        if (!force && now - preferences.getLong("succeeded", 0) in 0 until UPDATE_CHECK_INTERVAL_MS) return
+        val offerAgain = !checked && preferences.getBoolean("offered", false)
+        if (!force && !offerAgain && now - preferences.getLong("succeeded", 0) in 0 until UPDATE_CHECK_INTERVAL_MS) return
         _lastCheck.value = LastCheck.Checking
         scope.launch(Dispatchers.Main.immediate) {
             val update = try {
@@ -92,7 +98,11 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
                 _lastCheck.value = LastCheck.Failed
                 return@launch
             }
-            preferences.edit { putLong("succeeded", now) }
+            checked = true
+            preferences.edit {
+                putLong("succeeded", now)
+                putBoolean("offered", update != null)
+            }
             _lastCheck.value = LastCheck.Done(now)
             val offered = _state.value
             val free = offered == UpdateState.None ||
@@ -121,14 +131,14 @@ class UpdateController(context: Context, private val scope: CoroutineScope, sour
             is UpdateState.Failed -> state.update
             else -> return
         }
-        _state.value = UpdateState.Downloading(update, 0f)
+        _state.value = UpdateState.Downloading(update, null)
         job = scope.launch(Dispatchers.Main.immediate) {
             var pending: File? = null
             try {
                 val file = downloadUpdate(update) { progress ->
                     withContext(Dispatchers.Main.immediate) {
                         this@launch.ensureActive()
-                        _state.value = UpdateState.Downloading(update, progress)
+                        _state.value = progress
                     }
                 }
                 pending = file

@@ -35,6 +35,9 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 | Component | Light | Dark |
 |---|---|---|
 | `FloatingNavBar` | <img src="ui/src/test/screenshots/floating-nav-bar-light.png" width="320" alt="FloatingNavBar, light theme"> | <img src="ui/src/test/screenshots/floating-nav-bar-dark.png" width="320" alt="FloatingNavBar, dark theme"> |
+| `SelectionToolbar` | <img src="ui/src/test/screenshots/selection-toolbar-light.png" width="320" alt="SelectionToolbar, light theme"> | <img src="ui/src/test/screenshots/selection-toolbar-dark.png" width="320" alt="SelectionToolbar, dark theme"> |
+| `SearchField` | <img src="ui/src/test/screenshots/search-field-light.png" width="320" alt="SearchField, light theme"> | <img src="ui/src/test/screenshots/search-field-dark.png" width="320" alt="SearchField, dark theme"> |
+| `SplitButton` | <img src="ui/src/test/screenshots/split-button-light.png" width="320" alt="SplitButton, light theme"> | <img src="ui/src/test/screenshots/split-button-dark.png" width="320" alt="SplitButton, dark theme"> |
 | `SettingsGroup`, `SettingsRow` | <img src="ui/src/test/screenshots/settings-light.png" width="320" alt="SettingsGroup and SettingsRow, light theme"> | <img src="ui/src/test/screenshots/settings-dark.png" width="320" alt="SettingsGroup and SettingsRow, dark theme"> |
 | `ThemePicker` | <img src="ui/src/test/screenshots/theme-picker-light.png" width="320" alt="ThemePicker, light theme"> | <img src="ui/src/test/screenshots/theme-picker-dark.png" width="320" alt="ThemePicker, dark theme"> |
 | `DynamicColorRow`, `LanguageRow` | <img src="ui/src/test/screenshots/appearance-settings-light.png" width="320" alt="ThemePicker, DynamicColorRow and LanguageRow, light theme"> | <img src="ui/src/test/screenshots/appearance-settings-dark.png" width="320" alt="ThemePicker, DynamicColorRow and LanguageRow, dark theme"> |
@@ -116,11 +119,13 @@ The script writes `val ExampleBrand = KitBrand(...)` (tonal spot, 2021 spec, sta
 KitTheme(brand = ExampleBrand.copy(rond = 100f), themeMode = themeMode) { App() }
 ```
 
-- `KitTheme` wraps `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
+- `KitTheme` wraps `MaterialExpressiveTheme` with `MotionScheme.expressive()`. A change of the colors, such as from light to dark, fades. It is instant while system animations are off.
 - On API 31+ with `dynamicColor = true`, it uses dynamic color. Otherwise it uses the brand schemes for the system contrast level (API 34+ listens for changes).
 - `ThemeMode` is `System`, `Light` or `Dark`. There is no AMOLED mode.
 - `KitBrand.rond` sets the Allo `ROND` axis (0 to 100, default 50).
 - `setAppNightMode(context, themeMode)` saves the choice as the app's night mode in Android 12+ (from velin). The splash screen, the window background and WebView content then follow it, also at the next launch. Call it in `onCreate` with the activity, and when the setting changes. Do not call it for a screen that is always dark.
+- After a change, `setAppNightMode` makes Android recreate the activity, which cuts the fade short. To keep the activity, add `android:configChanges="uiMode"` to it in the manifest, or `uiMode` to the values that are there.
+- `SystemBarIcons(themeMode)` keeps the icons of the system bars readable (from muzik, velin, itivio). After `enableEdgeToEdge()` they follow the device, so on Android 8 to 11 a dark app on a light device has dark icons. Put it in `setContent`, beside `KitTheme`.
 - With an activity, `setAppNightMode` also stops Android from darkening its windows, dialogs and menus. If not, a phone in dark mode with "Expanded dark theme" (Android 16+) or a forced dark mode inverts the Light theme. Call it before the window attaches: a call from a composition, such as in a `LaunchedEffect`, is too late. Call it after `setTheme` and `installSplashScreen`, which can undo it.
 - On Android 16+ the activity theme is then not marked as light. The text selection toolbar is dark, and a `WebView` reports a dark color scheme. Create a `WebView` with `ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight)` to follow the choice.
 
@@ -153,6 +158,12 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 |---|---|
 | `BackCard`, `rememberBackCard`, `BackCardPage`, `BackCardTransform` | light-sky, muzik |
 | `FloatingNavBar` | light-sky, muzik |
+| `AdaptiveNavigation` | itivio, velin (the rail; approved mockup) |
+| `SelectionToolbar` | velin (approved mockup) |
+| `SplitButton` | velin (approved mockup) |
+| `SearchField` | light-sky (approved mockup) |
+| `DateDialog`, `TimeDialog` | light-sky, velin, itivio (approved mockup) |
+| `KitScreen` | velin, muzik |
 | `rememberMorphShape` | new (approved mockup) |
 | `Skeleton`, `Bone`, `TextBone` | light-sky, itivio, muzik |
 | `StatusMessage`, `LoadingPane` | velin, muzik, itivio |
@@ -183,7 +194,13 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `FloatingNavBar`: tabs are `Triple(key, label, icon)`. The icon slot gets the content color. To hide the bar on scroll, pass `FloatingToolbarDefaults.exitAlwaysScrollBehavior(FloatingToolbarExitDirection.Bottom)` as `scrollBehavior`, and the same value to `Modifier.nestedScroll` of the content.
 - `rememberMorphShape(polygon)` gives a `MaterialShapes` polygon as a shape, and morphs to the next one when `polygon` changes.
 - `Skeleton` pulses every 900 ms. It stops while system animations are off and follows changes to that setting.
-- `StatusMessage` and `LoadingPane` take the full width and the height that `modifier` sets. Pass `Modifier.fillMaxSize()` for a full pane; pass nothing for an inline message. `StatusMessage` scrolls when its content is taller than its height. While `actionLoading` is true, its button shows a loading indicator and ignores taps.
+- `AdaptiveNavigation` takes the tabs of `FloatingNavBar`. In a window of 600 dp or wider, it shows them on a navigation rail, and the page keeps its state. The page gets the height of the bar as padding, without the system bars.
+- `SelectionToolbar` takes the actions as `SheetAction`s. The actions that do not fit move into a menu, so put the most used ones first.
+- `SplitButton` runs `onClick`, and its arrow opens the items of an `AboutMenu`. Use `tonal = true` beside a more important button.
+- `SearchField` does not filter. The app filters the list, and shows the number of items that are left in a polite live region.
+- `DateDialog` and `TimeDialog` stay open until the app removes them in `onConfirm` and `onDismiss`. They give a `LocalDate` and a `LocalTime`. The app checks them together, such as for a time in the past.
+- `KitScreen` is the page of `AboutScreen` and `LicensesScreen`: a large top bar whose title collapses on scroll, with `actions`, above a centered lazy list. Use it for settings.
+- `StatusMessage` and `LoadingPane` take the full width and the height that `modifier` sets. Pass `Modifier.fillMaxSize()` for a full pane; pass nothing for an inline message. `StatusMessage` scrolls when its content is taller than its height. While `actionLoading` is true, its button shows a loading indicator and ignores taps. `secondaryLabel` and `onSecondary` add a text button below the first one.
 - `SettingsRow` dims to 38 % when `enabled = false`, in every mode. The icon has no tile. With `plainIcon = false`, it sits on an `IconTile`, and `tileColor` and `iconColor` apply. The switch shows a check or a cross.
 - `DynamicColorRow` shows nothing before Android 12 and `LanguageRow` before Android 13. Count them in the group only when `dynamicColorAvailable` or `appLanguageAvailable` is true. The app stores the dynamic color value and passes it to `KitTheme`.
 - `LanguageRow` opens the Android language setting of the app. Its `summary` gets the language name and whether the user set it for the app. The app lists its locales with `generateLocaleConfig` or `android:localeConfig`. Pass `openIcon` to show that the row leaves the app.
@@ -209,7 +226,7 @@ val updates = UpdateController(
     source = UpdateSource("kacigaya", "muzik", userAgent = "Muzik/${BuildConfig.VERSION_NAME}") { "muzik-$it.apk" },
     currentVersion = BuildConfig.VERSION_NAME,
 )
-updates.check()                  // at launch: at most once in 24 hours
+updates.check()                  // at launch: at most once in 24 hours, or at each launch while an offer waits
 updates.check(force = true)      // from the Check button
 UpdateSheet(state, visible, strings, icon, onUpdate = updates::install, onCancel = updates::cancel, onHide = updates::hide)
 UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ..., state = state, strings = strings, onShow = updates::show)
@@ -223,12 +240,13 @@ UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ..., s
   - The APK is at most 200 MB, and its SHA-256 must match the checksum file.
   - The package name must match, and the version code must be higher.
   - Android refuses an APK signed with another key.
-- `UpdateController.visible` says whether to show `UpdateSheet`. `hide()` closes the sheet, and the offer or the download continues in `UpdateCheckRow`. `show()` opens it again. `cancel()` stops a download and keeps the offer. A later `check()` shows a hidden offer again.
+- `UpdateController.visible` says whether to show `UpdateSheet`. `hide()` closes the sheet, and the offer or the download continues in `UpdateCheckRow`. `show()` opens it again. `cancel()` stops a download and keeps the offer. A later `check()` shows a hidden offer again. While a release waits, the first `check()` of a controller always runs, so the offer comes back at each launch.
 - After the download, the sheet stays open in the `Ready` state with an install button, because Android 10+ does not open the installer from the background. If the user hid the sheet, the installer does not open by itself. `install()` opens it, or downloads again if the file is gone. `dismiss()` drops the offer and deletes the file. A forced `check()` still runs in this state.
+- `UpdateState.Downloading.progress` is null while the server does not give the size, and while `verifying` is true. The sheet and the row then show a progress without a percentage, with `UpdateStrings.downloadingUnknown` or `UpdateStrings.verifying`.
 - The app writes the `status` of `UpdateCheckRow` for each state, such as "Version 1.1.0 is available".
 - The module adds the `INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions and the FileProvider `${applicationId}.kit.updates` to the app manifest. It uses `HttpURLConnection`, so it adds no HTTP library.
 - Create one `UpdateController` per app, for example in the `Application` or one activity-scoped ViewModel. The first controller in a process deletes the downloads in `cacheDir/kit-updates` that an earlier run left. The scope only sets the lifetime; state changes run on the main thread.
-- It stores the time of the last successful check in the `kit_updates` preferences, so a failed check does not delay the next one. The app owns the setting that turns automatic checks off: if it is off, do not call `check()` at launch.
+- It stores the time and the result of the last successful check in the `kit_updates` preferences, so a failed check does not delay the next one. The app owns the setting that turns automatic checks off: if it is off, do not call `check()` at launch.
 - An app that adds the module makes requests to the GitHub API, so add a line to the app's privacy notes. Do not add the module to a build for F-Droid or Google Play. Use a product flavor without it.
 
 <h2 id="rules"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dark/h-rules.svg"><img src="assets/readme/light/h-rules.svg" alt="Rules"></picture></h2>

@@ -10,6 +10,9 @@ import android.os.Build
  * background and WebView content follow the in-app choice, also at the next launch. Call it when the
  * setting changes, and in `onCreate` with the activity. Before Android 12 it does not save the mode.
  *
+ * A change makes Android recreate the activity, which cuts the fade of [KitTheme] short. To keep the activity, add
+ * `uiMode` to its `android:configChanges` in the manifest.
+ *
  * With an activity, it also stops Android from darkening its windows, dialogs and menus. A phone in
  * dark mode with "Expanded dark theme" (Android 16+) or a forced dark mode inverts each window that
  * has a light theme, so the Light choice showed dark. Call it before the window attaches: a later

@@ -93,7 +93,11 @@ export type Look = { mode: number; dynamic: boolean };
 const MODES = ["", "k-light", "k-dark"];
 
 export function useLook(theme: string) {
-  const [look, setLook] = useState<Look>({ mode: 0, dynamic: false });
+  const [look, showLook] = useState<Look>({ mode: 0, dynamic: false });
+  const setLook = (next: Look) => {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) showLook(next);
+    else document.startViewTransition(() => flushSync(() => showLook(next)));
+  };
   const wallpaper = theme === "muzik" ? "t-itivio" : "t-muzik";
   return { look, setLook, themed: `${look.dynamic ? wallpaper : `t-${theme}`} ${MODES[look.mode]}` };
 }
@@ -137,9 +141,9 @@ export function Loader({ size = 48 }: { size?: number }) {
   return <span className="k-loader" style={{ width: size, height: size }} />;
 }
 
-export function Wave({ value, label }: { value: number; label: string }) {
+export function Wave({ value, label }: { value: number | null; label: string }) {
   return (
-    <span className="k-wave" role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} style={{ "--p": `${value * 100}%` } as CSSProperties}>
+    <span className={value === null ? "k-wave unknown" : "k-wave"} role="progressbar" aria-label={label} aria-valuenow={value === null ? undefined : Math.round(value * 100)} style={{ "--p": `${(value ?? 0.4) * 100}%` } as CSSProperties}>
       <span />
       <span />
     </span>
@@ -166,21 +170,18 @@ export function SliderRow({ title, value, max, text, icon, step = 1, disabled, o
 
 const ITEM = 60;
 
-export function NumberField({ label, value, min, max, error, typeLabel, onChange }: { label: string; value: number; min: number; max: number; error: string; typeLabel: string; onChange: (v: number) => void }) {
-  const list = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState<string | null>(null);
+export function NumberScroll({ list, label, value, min, max, digits = 1, onChange }: { list?: RefObject<HTMLDivElement | null>; label: string; value: number; min: number; max: number; digits?: number; onChange: (v: number) => void }) {
+  const own = useRef<HTMLDivElement | null>(null);
+  const box = list ?? own;
   const count = max - min + 1;
-  const bad = typed !== null && !(Number(typed) >= min && Number(typed) <= max);
-  const typing = typed !== null;
-  const current = useRef(value);
-  current.current = value;
+  const start = useRef(value);
 
   useEffect(() => {
-    if (!typing && list.current) list.current.scrollTop = (count + current.current - min) * ITEM;
-  }, [typing, count, min]);
+    if (box.current) box.current.scrollTop = (count + start.current - min) * ITEM;
+  }, [box, count, min]);
 
   function scrolled() {
-    const el = list.current;
+    const el = box.current;
     if (!el) return;
     const at = Math.round(el.scrollTop / ITEM);
     if (at < count / 2 || at >= count * 2.5) el.scrollTop += (at < count ? 1 : -1) * count * ITEM;
@@ -190,10 +191,25 @@ export function NumberField({ label, value, min, max, error, typeLabel, onChange
 
   function key(e: KeyboardEvent) {
     const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
-    if (!by || !list.current) return;
+    if (!by || !box.current) return;
     e.preventDefault();
-    list.current.scrollTop += by * ITEM;
+    box.current.scrollTop += by * ITEM;
   }
+
+  return (
+    <div ref={box} className="k-number scroll" role="spinbutton" tabIndex={0} aria-label={label} aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} onScroll={scrolled} onKeyDown={key}>
+      {Array.from({ length: count * 3 }, (_, i) => (
+        <span key={i} className={min + (i % count) === value ? "on" : undefined}>{String(min + (i % count)).padStart(digits, "0")}</span>
+      ))}
+    </div>
+  );
+}
+
+export function NumberField({ label, value, min, max, error, typeLabel, onChange }: { label: string; value: number; min: number; max: number; error: string; typeLabel: string; onChange: (v: number) => void }) {
+  const list = useRef<HTMLDivElement | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
+  const bad = typed !== null && !(Number(typed) >= min && Number(typed) <= max);
+  const typing = typed !== null;
 
   return (
     <div className="k-row number">
@@ -225,23 +241,22 @@ export function NumberField({ label, value, min, max, error, typeLabel, onChange
           }}
         />
       ) : (
-        <div ref={list} className="k-number scroll" role="spinbutton" tabIndex={0} aria-label={label} aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} onScroll={scrolled} onKeyDown={key}>
-          {Array.from({ length: count * 3 }, (_, i) => (
-            <span key={i} className={min + (i % count) === value ? "on" : undefined}>{min + (i % count)}</span>
-          ))}
-        </div>
+        <NumberScroll list={list} label={label} value={value} min={min} max={max} onChange={onChange} />
       )}
     </div>
   );
 }
 
-export function Status({ title, text, icon, action, busy, onAction }: { title: string; text: string; icon: IconName; action: string; busy?: boolean; onAction: () => void }) {
+export function Status({ title, text, icon, action, busy, onAction, second, onSecond }: { title: string; text: string; icon: IconName; action: string; busy?: boolean; onAction: () => void; second?: string; onSecond?: () => void }) {
   return (
     <div className="k-status" role="status">
       <span className="k-status-icon"><Icon n={icon} size={32} /></span>
       <span className="k-status-title">{title}</span>
       <span className="k-body">{text}</span>
-      <Button kind="tonal" busy={busy} onClick={onAction}>{action}</Button>
+      <span className="k-status-actions">
+        <Button kind="tonal" busy={busy} onClick={onAction}>{action}</Button>
+        {second && <Button kind="text" onClick={onSecond}>{second}</Button>}
+      </span>
     </div>
   );
 }
@@ -411,25 +426,31 @@ export function AddMenu({ open, onOpen, label, actions }: { open: boolean; onOpe
   );
 }
 
-export function AboutHero({ icon, name, version, release, busy, menu }: { icon: IconName; name: string; version: string; release: string; busy?: boolean; menu?: MenuEntry[] }) {
+export function SplitButton({ label, icon, kind, href, onClick, more, busy, items }: { label: string; icon: IconName; kind: "filled" | "tonal"; href?: string; onClick?: () => void; more: string; busy?: boolean; items?: MenuEntry[] }) {
   const [open, setOpen] = useState(false);
   const [close] = useState(() => () => setOpen(false));
+  return (
+    <div className={items ? "k-split" : "k-split single"}>
+      <Button kind={kind} icon={icon} href={href} onClick={onClick}>{label}</Button>
+      {items && (
+        <span className="k-anchor">
+          <button type="button" className={`k-button ${kind} arrow`} aria-label={more} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {busy ? <Loader size={24} /> : <Icon n="expand_more" size={22} />}
+          </button>
+          <Menu open={open} label={more} groups={[items]} onClose={close} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function AboutHero({ icon, name, version, release, busy, menu }: { icon: IconName; name: string; version: string; release: string; busy?: boolean; menu?: MenuEntry[] }) {
   return (
     <div className="k-hero">
       <button type="button" className="k-cookie" aria-label={`${name} icon`}><Icon n={icon} size={32} /></button>
       <span className="k-app">{name}</span>
       <span className="k-summary" role="status">{version}</span>
-      <div className={menu ? "k-split" : "k-split single"}>
-        <Button kind="tonal" icon="open_in_new" href={release}>What’s new</Button>
-        {menu && (
-          <span className="k-anchor">
-            <button type="button" className="k-button tonal arrow" aria-label="More version options" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {busy ? <Loader size={24} /> : <Icon n="expand_more" size={22} />}
-            </button>
-            <Menu open={open} label="More version options" groups={[menu]} onClose={close} />
-          </span>
-        )}
-      </div>
+      <SplitButton kind="tonal" icon="open_in_new" label="What’s new" href={release} more="More version options" busy={busy} items={menu} />
     </div>
   );
 }

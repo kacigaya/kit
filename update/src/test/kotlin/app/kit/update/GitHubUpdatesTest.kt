@@ -50,6 +50,32 @@ class GitHubUpdatesTest {
     }
 
     @Test
+    fun aReleaseWithoutNotesHasEmptyNotes() {
+        val json = "[${release("v0.9.0", body = "x")}]".replace("\"body\":\"x\"", "\"body\":null")
+        assertEquals("", newestUpdate(json, "0.6.0", Source)?.notes)
+    }
+
+    private fun progressOf(size: Long): List<UpdateState.Downloading> {
+        val update = requireNotNull(newestUpdate("[${release("v0.9.0")}]", "0.6.0", Source))
+        val updates = GitHubUpdates(context, Source) { url, _, _ ->
+            if (url == update.sumsUrl) response(200, "${"a".repeat(64)}  muzik-0.9.0.apk")
+            else HttpResponse(200, emptyMap(), size, "APK bytes".byteInputStream())
+        }
+        val states = mutableListOf<UpdateState.Downloading>()
+        assertThrows(IOException::class.java) { runBlocking { updates.download(update) { states += it } } }
+        assertTrue(states.all { it.update == update })
+        return states
+    }
+
+    @Test
+    fun reportsNoProgressWhenTheServerDoesNotSendTheSize() =
+        assertEquals(listOf(null to false, null to true), progressOf(-1).map { it.progress to it.verifying })
+
+    @Test
+    fun reportsTheProgressAndThenTheCheckOfTheFile() =
+        assertEquals(listOf(1f to false, null to true), progressOf(9).map { it.progress to it.verifying })
+
+    @Test
     fun offersPreReleasesOnlyToPreReleaseInstalls() {
         val json = "[${release("v0.7.0-alpha.2")},${release("v0.7.0-beta.1")}]"
         assertNull(newestUpdate(json, "0.6.0", Source))

@@ -4,7 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +32,8 @@ private val Strings = UpdateStrings(
     cancel = "Cancel",
     downloading = { "Downloading $it%" },
     failed = "The download failed.",
+    downloadingUnknown = "Downloading",
+    verifying = "Verifying",
     hide = "Hide",
 )
 
@@ -71,6 +76,23 @@ class UpdateSheetTest {
         compose.runOnIdle { state.value = UpdateState.Ready(Release, File("x.apk")) }
         compose.onNodeWithText("Install").performClick()
         assertEquals(listOf("update", "cancel", "update", "update"), calls)
+    }
+
+    private fun announced(text: String) =
+        SemanticsProperties.LiveRegion in compose.onNodeWithText(text).fetchSemanticsNode().config
+
+    @Test
+    fun anUnknownSizeShowsNoPercentAndOnlyThePercentIsNotAnnounced() {
+        state.value = UpdateState.Downloading(Release, null)
+        showSheet()
+        compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
+        assertEquals(true, announced("Downloading"))
+        compose.runOnIdle { state.value = UpdateState.Downloading(Release, 0.4f) }
+        assertEquals(false, announced("Downloading 40%"))
+        compose.runOnIdle { state.value = UpdateState.Downloading(Release, null, verifying = true) }
+        assertEquals(true, announced("Verifying"))
+        compose.runOnIdle { state.value = UpdateState.Failed(Release) }
+        assertEquals(true, announced("The download failed."))
     }
 
     @Test

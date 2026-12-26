@@ -15,7 +15,7 @@ Public Jetpack Compose UI library (GPL-3.0-or-later), also used by light-sky, mu
 ./gradlew build                                          # compile, lint, API check, unit and screenshot tests
 ./gradlew metalavaGenerateSignatureRelease               # write */api.txt again after an intended API change
 ./gradlew publishToMavenLocal -PsignAllPublications=false   # test the artifacts without a GPG key
-./gradlew :theme:testDebugUnitTest                       # contrast mapping, readableOn, generated brand, KitTheme schemes, ScreenMargin, night mode, forced dark opt-out
+./gradlew :theme:testDebugUnitTest                       # contrast mapping, readableOn, generated brand, KitTheme schemes, ScreenMargin, night mode, forced dark opt-out, theme fade, system bar icons
 ./gradlew :ui:testDebugUnitTest                          # BackCard and component behavior, openLink, time text, screenshots compared with ui/src/test/screenshots/
 ./gradlew :update:testDebugUnitTest                      # release parsing, download checks, UpdateController, sheet screenshots
 ./gradlew :ui:testDebugUnitTest :update:testDebugUnitTest -Proborazzi.test.record=true   # write the screenshots again
@@ -25,7 +25,7 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 
 ## Layout
 
-- `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` and `res/values-v36/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
+- `theme/`: `KitTheme.kt` (theme, `KitBrand`, `ThemeMode`, contrast, the fade between schemes), `SystemBars.kt` (`SystemBarIcons`), `NightMode.kt` (`setAppNightMode`, which also applies `KitNoSystemDarkening` from `res/values/styles.xml` and `res/values-v36/styles.xml` to the activity and its window), `Typography.kt` (Allo), `Tokens.kt` (`Space`, `KitEasing`, `screenCornerRadius`, `readableOn`), `res/font/allo_variable.ttf`.
 - `ui/`: one file per component group. Tests in `ui/src/test/`, reference images in `ui/src/test/screenshots/`.
 - `update/`: `GitHubUpdates.kt` (`UpdateSource`, release parsing, verified download over `HttpURLConnection`), `UpdateController.kt` (state, 24 h interval), `UpdateSheet.kt` (`UpdateSheet`, `UpdateCheckRow`), manifest with the install permission and FileProvider. Ported from muzik's `Updates.kt`, `UpdateModel.kt` and `UpdateDialog.kt`. `TestBrand.kt` is a generated copy of the ui one.
 - `gradle.properties`: group, version and shared POM values. `<module>/gradle.properties`: artifact name and description. `<module>/api.txt`: public API signatures.
@@ -55,7 +55,7 @@ PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 
 ## Rules
 
-- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow`, the license screens, the About app icon and version menu, `UpdateSheet`, `SliderRow`, `NumberField`, `ProgressRow`, `FilterChips`, `ChoiceMenu` and `AddMenu` come from mockups the owner approved.
+- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow`, the license screens, the About app icon and version menu, `UpdateSheet`, `SliderRow`, `NumberField`, `ProgressRow`, `FilterChips`, `ChoiceMenu`, `AddMenu`, `AdaptiveNavigation`, `SelectionToolbar`, `SplitButton`, `SearchField`, `DateDialog`, `TimeDialog` and the second action of `StatusMessage` come from mockups the owner approved.
 - Draw icons plain, with no tile or shape behind them. The owner asked for this. `StatusMessage`, `UpdateSheet` and `IconTile` are older.
 - Do not modify the apps from this repo.
 - Keep app and owner content (avatars, names, links) out of the modules. Apps pass it in.

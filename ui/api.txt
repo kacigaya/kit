@@ -26,10 +26,15 @@ package app.kit.ui {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutLinkRow(String title, String summary, androidx.compose.ui.graphics.painter.Painter openIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
     method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutScreen(String title, String appName, String version, androidx.compose.ui.graphics.painter.Painter backIcon, String backLabel, kotlin.jvm.functions.Function0<kotlin.Unit> onBack, optional androidx.compose.ui.Modifier modifier, optional kotlin.jvm.functions.Function0<kotlin.Unit>? action, optional androidx.compose.foundation.layout.PaddingValues contentPadding, optional androidx.compose.ui.graphics.painter.Painter? appIcon, kotlin.jvm.functions.Function1<androidx.compose.foundation.lazy.LazyListScope,kotlin.Unit> content);
     method @KotlinOnly @androidx.compose.runtime.Composable public static void AboutWhatsNewButton(String label, androidx.compose.ui.graphics.painter.Painter openIcon, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, optional androidx.compose.ui.Modifier modifier, optional app.kit.ui.AboutMenu? menu);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void KitScreen(String title, androidx.compose.ui.graphics.painter.Painter backIcon, String backLabel, kotlin.jvm.functions.Function0<kotlin.Unit> onBack, optional androidx.compose.ui.Modifier modifier, optional String? subtitle, optional androidx.compose.foundation.layout.PaddingValues contentPadding, optional kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.RowScope,kotlin.Unit> actions, kotlin.jvm.functions.Function1<androidx.compose.foundation.lazy.LazyListScope,kotlin.Unit> content);
   }
 
   public final class ActionSheetKt {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void ActionSheet(String title, java.util.List<app.kit.ui.SheetAction> actions, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, optional androidx.compose.ui.Modifier modifier, optional String? summary, optional androidx.compose.ui.graphics.painter.Painter? icon, optional java.util.List<app.kit.ui.SheetAction> primary);
+  }
+
+  public final class AdaptiveNavigationKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static <K> void AdaptiveNavigation(java.util.List<kotlin.Triple<K,java.lang.String,kotlin.jvm.functions.Function0<kotlin.Unit>>> tabs, K? selected, kotlin.jvm.functions.Function1<K,kotlin.Unit> onSelect, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.material3.FloatingToolbarScrollBehavior? scrollBehavior, kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.PaddingValues,kotlin.Unit> content);
   }
 
   public final class AddAction {
@@ -80,6 +85,11 @@ package app.kit.ui {
   public final class ChoicesKt {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void ChoiceMenu(boolean expanded, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, java.util.List<java.util.List<app.kit.ui.MenuChoice>> groups, optional androidx.compose.ui.Modifier modifier);
     method @KotlinOnly @androidx.compose.runtime.Composable public static void FilterChips(java.util.List<java.lang.String> labels, java.util.Set<java.lang.Integer> selected, kotlin.jvm.functions.Function1<java.lang.Integer,kotlin.Unit> onToggle, optional androidx.compose.ui.Modifier modifier);
+  }
+
+  public final class DateTimeDialogsKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void DateDialog(java.time.LocalDate? date, kotlin.jvm.functions.Function1<java.time.LocalDate,kotlin.Unit> onConfirm, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, String confirmLabel, String cancelLabel, optional androidx.compose.ui.Modifier modifier, optional kotlin.jvm.functions.Function1<java.time.LocalDate,java.lang.Boolean> selectable);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void TimeDialog(java.time.LocalTime time, kotlin.jvm.functions.Function1<java.time.LocalTime,kotlin.Unit> onConfirm, kotlin.jvm.functions.Function0<kotlin.Unit> onDismiss, String title, String confirmLabel, String cancelLabel, optional androidx.compose.ui.Modifier modifier);
   }
 
   public enum DayGroup {
@@ -215,6 +225,14 @@ package app.kit.ui {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void SliderRow(String title, float value, kotlin.jvm.functions.Function1<java.lang.Float,kotlin.Unit> onValueChange, String valueText, optional androidx.compose.ui.Modifier modifier, optional kotlin.ranges.ClosedFloatingPointRange<java.lang.Float> valueRange, optional int steps, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count, optional boolean enabled, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onValueChangeFinished);
   }
 
+  public final class SearchFieldKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SearchField(String query, kotlin.jvm.functions.Function1<java.lang.String,kotlin.Unit> onQueryChange, String label, androidx.compose.ui.graphics.painter.Painter icon, String clearLabel, androidx.compose.ui.graphics.painter.Painter clearIcon, optional androidx.compose.ui.Modifier modifier);
+  }
+
+  public final class SelectionToolbarKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SelectionToolbar(java.util.List<app.kit.ui.SheetAction> actions, optional androidx.compose.ui.Modifier modifier);
+  }
+
   public final class SettingsKt {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void DynamicColorRow(boolean checked, kotlin.jvm.functions.Function1<java.lang.Boolean,kotlin.Unit> onCheckedChange, String title, String summary, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional int index, optional int count);
     method @KotlinOnly @androidx.compose.runtime.Composable public static void IconTile(androidx.compose.ui.graphics.painter.Painter icon, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Color color, optional androidx.compose.ui.graphics.Color contentColor);
@@ -251,9 +269,13 @@ package app.kit.ui {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void TextBone(androidx.compose.ui.text.TextStyle style, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.Color color);
   }
 
+  public final class SplitButtonKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SplitButton(String label, kotlin.jvm.functions.Function0<kotlin.Unit> onClick, app.kit.ui.AboutMenu menu, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional boolean tonal, optional boolean enabled);
+  }
+
   public final class StatusViewsKt {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void LoadingPane(String label, optional androidx.compose.ui.Modifier modifier);
-    method @KotlinOnly @androidx.compose.runtime.Composable public static void StatusMessage(String title, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional String? body, optional String? actionLabel, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onAction, optional androidx.compose.ui.graphics.Shape? iconShape, optional boolean animateIcon, optional boolean actionLoading);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void StatusMessage(String title, optional androidx.compose.ui.Modifier modifier, optional androidx.compose.ui.graphics.painter.Painter? icon, optional String? body, optional String? actionLabel, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onAction, optional androidx.compose.ui.graphics.Shape? iconShape, optional boolean animateIcon, optional boolean actionLoading, optional String? secondaryLabel, optional kotlin.jvm.functions.Function0<kotlin.Unit>? onSecondary);
   }
 
   public final class TimeTextKt {
