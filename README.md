@@ -187,15 +187,14 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `SettingsRow` dims to 38 % when `enabled = false`, in every mode. The icon has no tile. With `plainIcon = false`, it sits on an `IconTile`, and `tileColor` and `iconColor` apply. The switch shows a check or a cross.
 - `DynamicColorRow` shows nothing before Android 12 and `LanguageRow` before Android 13. Count them in the group only when `dynamicColorAvailable` or `appLanguageAvailable` is true. The app stores the dynamic color value and passes it to `KitTheme`.
 - `LanguageRow` opens the Android language setting of the app. Its `summary` gets the language name and whether the user set it for the app. The app lists its locales with `generateLocaleConfig` or `android:localeConfig`. Pass `openIcon` to show that the row leaves the app.
-- `ChoiceButtons` turns into a radio list from font scale 1.5.
-- `RadioRow` is for longer choices. Put the rows in `SettingsGroup(Modifier.selectableGroup())`.
-- `SliderRow` shows `valueText` beside the title and above the handle during a drag. The app writes it, such as "4 s" or "Off".
-- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap. The digits follow the system text size, and the field moves below its label when the label does not fit beside it.
-- `ProgressRow` has the height of a `SettingsRow` with a summary. Swap the two when the work starts and ends.
-- `ActionSheet` closes before it runs an action, so the action can open `ConfirmDialog` or `NameDialog`. Its `primary` buttons stack from font scale 1.5.
-- `ConfirmDialog` and `NameDialog` stay open until the app removes them in `onConfirm` and `onDismiss`. `NameDialog` trims the text and refuses a blank one. With `limit = NameLimit(100, "...")`, it shows a counter and refuses longer text.
-- `Banner` is for a state that lasts, such as no connection. Wrap it in `AnimatedVisibility` to animate it.
-- `RefreshBox` needs a scrolling content. Put a `RefreshButton` in the app bar with the same `refreshing` and `onRefresh`, because not everyone can pull.
+- At font scales of 1.5 and above, `ChoiceButtons` becomes a radio list. For longer choices, use `RadioRow` inside `SettingsGroup(Modifier.selectableGroup())`.
+- `SliderRow` shows app-provided `valueText` beside the title and above the handle while dragging.
+- `NumberField` accepts 0–9999 by keyboard or wrapping scroll. Each value that scrolls past the center triggers `onValueChange`, so avoid expensive saves. Digits follow system text size. The field wraps below long labels.
+- Swap a `SettingsRow` with a summary for `ProgressRow` without changing height.
+- `ActionSheet` closes before callbacks can open dialogs. Its `primary` buttons stack at font scales of 1.5 and above.
+- Remove `ConfirmDialog` and `NameDialog` in `onConfirm` and `onDismiss`. `NameDialog` trims input and rejects blanks. `limit = NameLimit(100, "...")` adds a counter and rejects longer names.
+- Use `Banner` for persistent states and `AnimatedVisibility` for transitions.
+- Give `RefreshBox` scrollable content. For users who cannot pull, add an app-bar `RefreshButton` sharing `refreshing` and `onRefresh`.
 - `ChoiceMenu` closes after a tap. An item with `combines = true` turns on or off and keeps the menu open.
 - `AddMenu` fills the page, so put it last in a `Box` that fills the page and do not align it. It closes on the back gesture, on a tap outside and before it runs an action. While it is closed, touches reach the page.
 
