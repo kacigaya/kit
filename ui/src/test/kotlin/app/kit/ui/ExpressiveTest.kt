@@ -78,8 +78,9 @@ class ExpressiveTest {
         }
         compose.onNodeWithText("Download").assertIsNotEnabled()
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithText("Delete").performClick().performClick()
+        compose.onNodeWithText("Delete").performClick()
         assertEquals(emptyList<String>(), calls)
+        compose.onNodeWithText("Delete").performClick()
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertEquals(listOf("dismiss", "delete"), calls)
