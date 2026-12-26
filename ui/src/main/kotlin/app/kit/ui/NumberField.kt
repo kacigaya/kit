@@ -143,7 +143,10 @@ private fun ScrolledNumber(label: String, value: Int, onValueChange: (Int) -> Un
     LaunchedEffect(value) {
         when (value) {
             range.first + state.selectedOption -> sent.clear()
-            !in sent -> state.scrollToOption(value.coerceIn(range) - range.first)
+            !in sent -> {
+                sent.clear()
+                state.scrollToOption(value.coerceIn(range) - range.first)
+            }
         }
     }
     val colors = ScrollFieldDefaults.colors()
