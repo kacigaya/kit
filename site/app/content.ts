@@ -29,12 +29,17 @@ export const theme = `KitTheme(
 export const nightMode = `override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setAppNightMode(this, savedThemeMode)
-    setContent { ExampleApp() }
+    setContent {
+        SystemBarIcons(themeMode)
+        ExampleApp()
+    }
 }`;
 
 export const themeNotes = [
   "`themeMode` is System, Light or Dark. The app saves the choice.",
   "`dynamicColor` uses the wallpaper colors on Android 12 and later. Without it, your brand colors apply, and they follow the system contrast setting on Android 14 and later.",
+  "A change from light to dark fades. Android recreates the activity after `setAppNightMode`, so add `android:configChanges=\"uiMode\"` to the activity in the manifest to keep the fade whole.",
+  "`SystemBarIcons` keeps the time and the battery readable when the app is dark and the device is light.",
   "`ExampleBrand.copy(rond = 100f)` makes the Allo typeface rounder. The value goes from 0 to 100, and the default is 50.",
 ];
 
@@ -151,9 +156,9 @@ export const entries: Entry[] = [
   {
     id: "filters",
     title: "Filters and menus",
-    names: ["FilterChips", "ChoiceMenu", "MenuChoice", "AddMenu", "AddAction"],
-    text: "Chips for filters that combine, a menu for a sort order, and a floating button that opens a few ways to add something.",
-    notes: ["A tap on a menu item closes the menu, unless the item has `combines = true`.", "Put `AddMenu` last in a `Box` that fills the page. A tap outside closes it."],
+    names: ["SearchField", "FilterChips", "ChoiceMenu", "MenuChoice", "AddMenu", "AddAction"],
+    text: "A search field above a list, chips for filters that combine, a menu for a sort order, and a floating button that opens a few ways to add something.",
+    notes: ["The app filters the list. Say how many items are left in a polite live region.", "A tap on a menu item closes the menu, unless the item has `combines = true`.", "Put `AddMenu` last in a `Box` that fills the page. A tap outside closes it."],
     code: `ChoiceMenu(
     expanded = sorting,
     onDismiss = { sorting = false },
@@ -201,24 +206,74 @@ NameDialog(
   },
   {
     id: "navigation",
-    title: "Floating navigation bar",
-    names: ["FloatingNavBar"],
-    text: "A floating toolbar of tabs. The selected tab widens and shows its label. Each tab is a key, a label and an icon.",
-    notes: ["To hide the bar on scroll, pass the same `scrollBehavior` to the bar and to `Modifier.nestedScroll` of the content."],
-    code: `FloatingNavBar(
+    title: "Navigation",
+    names: ["FloatingNavBar", "AdaptiveNavigation"],
+    text: "A floating toolbar of tabs. The selected tab widens and shows its label. Each tab is a key, a label and an icon. `AdaptiveNavigation` shows the same tabs on a rail when the window is 600 dp or wider, and the page keeps its state.",
+    notes: ["`AdaptiveNavigation` gives the page the height of the bar as padding. Add it to the end of a list.", "To hide the bar on scroll, pass the same `scrollBehavior` to the bar and to `Modifier.nestedScroll` of the content."],
+    code: `AdaptiveNavigation(
     tabs = listOf(
         Triple(Tab.Now, "Now") { Icon(nowIcon, contentDescription = null) },
         Triple(Tab.Radar, "Radar") { Icon(radarIcon, contentDescription = null) },
     ),
     selected = tab,
     onSelect = { tab = it },
+) { padding ->
+    Page(tab, padding)
+}`,
+  },
+  {
+    id: "selection",
+    title: "Selection toolbar",
+    names: ["SelectionToolbar"],
+    text: "The actions for the selected items in a floating toolbar. The actions that do not fit move into a menu. A long press on an icon shows its label.",
+    notes: ["Put the most used actions first.", "It takes the same `SheetAction` as `ActionSheet`."],
+    code: `SelectionToolbar(
+    actions = listOf(
+        SheetAction("Add to favorites", heartIcon) { addToFavorites(selected) },
+        SheetAction("Download", downloadIcon, enabled = online) { download(selected) },
+        SheetAction("Share", shareIcon) { share(selected) },
+    ),
+    modifier = Modifier.align(Alignment.BottomCenter),
+)`,
+  },
+  {
+    id: "buttons",
+    title: "Split button",
+    names: ["SplitButton"],
+    text: "One button for the main action, with an arrow that opens the related ones.",
+    notes: ["Use `tonal = true` when the screen has a more important button."],
+    code: `SplitButton(
+    label = "Send now",
+    onClick = send,
+    menu = AboutMenu(
+        "More ways to send",
+        arrowIcon,
+        listOf(AboutMenuItem("Schedule send", clockIcon) { scheduling = true }),
+    ),
+    icon = sendIcon,
+)`,
+  },
+  {
+    id: "pickers",
+    title: "Date and time",
+    names: ["DateDialog", "TimeDialog"],
+    text: "A calendar to pick a day, and a scroll field to pick a time. The time follows the 12-hour or 24-hour setting of the device, and a button switches to the keyboard.",
+    notes: ["`selectable` says which days the user can pick.", "The dialogs give a date and a time without a time zone. The app checks them together, such as for a time in the past."],
+    code: `DateDialog(
+    date = date,
+    onConfirm = { date = it },
+    onDismiss = { picking = false },
+    confirmLabel = "OK",
+    cancelLabel = "Cancel",
+    selectable = { it >= LocalDate.now() },
 )`,
   },
   {
     id: "about",
     title: "About screen",
-    names: ["AboutScreen", "AboutLinkRow", "AboutDeveloperRow", "AboutWhatsNewButton", "AboutMenu", "ProjectLinks"],
+    names: ["AboutScreen", "AboutLinkRow", "AboutDeveloperRow", "AboutWhatsNewButton", "AboutMenu", "ProjectLinks", "KitScreen"],
     text: "The app icon, its name and version, and groups of links. `ProjectLinks` builds the addresses of the release notes, the issues and the privacy policy from your GitHub repository.",
+    notes: ["`KitScreen` is the same page without the app icon. Use it for settings, with `actions` in the bar."],
     code: `val links = ProjectLinks("https://github.com/example/app", versionName)
 
 AboutScreen(
@@ -311,7 +366,7 @@ NavDisplay(
     title: "Empty and error states",
     names: ["StatusMessage", "Banner", "RefreshBox", "RefreshButton"],
     text: "A title, an explanation and one action, for empty, error and offline screens. It scrolls when the text does not fit.",
-    notes: ["While `actionLoading` is true, the button shows a loading indicator.", "If the page still has content, show a `Banner` above it instead.", "`RefreshBox` adds pull-to-refresh with the same loading indicator. Put `RefreshButton` in the app bar for people who cannot pull."],
+    notes: ["While `actionLoading` is true, the button shows a loading indicator.", "`secondaryLabel` and `onSecondary` add another way on, such as a photo from the library without the camera.", "If the page still has content, show a `Banner` above it instead.", "`RefreshBox` adds pull-to-refresh with the same loading indicator. Put `RefreshButton` in the app bar for people who cannot pull."],
     code: `StatusMessage(
     title = "No connection",
     modifier = Modifier.fillMaxSize(),
@@ -354,8 +409,8 @@ UpdateSheet(
 )`;
 
 export const updateNotes = [
-  "It checks GitHub at most once in 24 hours, and at once with `check(force = true)`.",
-  "The user can hide the sheet. The download continues, and `UpdateCheckRow` shows its progress.",
+  "It checks GitHub at most once in 24 hours, and at once with `check(force = true)`. If a release waits, it offers it again at each launch.",
+  "The user can hide the sheet. The download continues, and `UpdateCheckRow` shows its progress. If the server does not send the size, the progress has no percentage.",
   "Before it opens the Android installer, it compares the file with `SHA256SUMS.txt` from the release, and checks the package name and the version.",
   "It adds the `INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions. Do not add it to a Google Play or F-Droid build.",
 ];

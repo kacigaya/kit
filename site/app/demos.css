@@ -1742,3 +1742,177 @@ input:focus-visible ~ .k-thumb .k-tip {
 .k-ring circle + circle {
   stroke: var(--md-sys-color-primary);
 }
+
+.k-count {
+  margin: -8px 8px -12px;
+}
+
+.k-status-actions {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.k-note {
+  text-align: center;
+}
+
+.k-stage > .k-split {
+  justify-content: center;
+  margin: 0;
+}
+
+.k-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+}
+
+.k-window.wide {
+  grid-template-columns: 96px 1fr;
+}
+
+.k-rail {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding-top: 12px;
+}
+
+.kit .k-rail button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 64px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.k-rail button > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  transition: background-color var(--de-ms) var(--de);
+}
+
+.kit .k-rail [aria-current] {
+  color: var(--md-sys-color-secondary);
+}
+
+.k-rail [aria-current] > span {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.k-toolbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  width: max-content;
+  padding: 8px;
+  border-radius: 32px;
+  background: var(--md-sys-color-primary-container);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.12);
+  transform: translateX(-50%);
+}
+
+.kit .k-toolbar .k-icon-button {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.k-toolbar .k-menu {
+  top: auto;
+  bottom: calc(100% + 12px);
+  color: var(--md-sys-color-on-surface);
+  transform-origin: bottom right;
+}
+
+.k-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  align-items: center;
+  row-gap: 2px;
+  text-align: center;
+}
+
+.k-calendar > span {
+  height: 32px;
+  line-height: 32px;
+}
+
+.kit .k-calendar button {
+  width: min(100%, 40px);
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+
+.kit .k-calendar button:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.kit .k-calendar button:disabled {
+  background: none;
+  opacity: 0.38;
+}
+
+.kit .k-calendar .today {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+.kit .k-calendar [aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.k-clock {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.k-buttons > span {
+  flex: 1;
+}
+
+.k-wave.unknown > span:first-child {
+  position: absolute;
+  animation: k-wave 1s linear infinite, k-move 1650ms ease-in-out infinite alternate;
+}
+
+.k-wave.unknown > span:last-child {
+  background: var(--md-sys-color-secondary-container);
+}
+
+@keyframes k-move {
+  from {
+    left: 0;
+  }
+
+  to {
+    left: 60%;
+  }
+}
+
+.k-ring .unknown {
+  animation: k-turn 1.2s linear infinite;
+}
+
+@keyframes k-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

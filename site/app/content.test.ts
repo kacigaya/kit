@@ -19,7 +19,7 @@ test("every component on the page is in kit's public API", () => {
 
 test("the code samples use only parameters that kit has", () => {
   const calls = [...c.entries.map((e) => e.code), c.theme, c.updateCode].join("\n");
-  for (const fn of ["SettingsRow", "ThemePicker", "DynamicColorRow", "ChoiceButtons", "FloatingNavBar", "AboutScreen", "AboutLinkRow", "LicensesScreen", "StatusMessage", "SliderRow", "NumberField", "ChoiceMenu", "ActionSheet", "NameDialog", "Skeleton", "KitTheme", "UpdateController", "UpdateSheet"]) {
+  for (const fn of ["SettingsRow", "ThemePicker", "DynamicColorRow", "ChoiceButtons", "AdaptiveNavigation", "SelectionToolbar", "SplitButton", "DateDialog", "AboutScreen", "AboutLinkRow", "LicensesScreen", "StatusMessage", "SliderRow", "NumberField", "ChoiceMenu", "ActionSheet", "NameDialog", "Skeleton", "KitTheme", "UpdateController", "UpdateSheet"]) {
     const signature = api.match(new RegExp(`\\b${fn}\\((.*)\\);`))?.[1];
     assert.ok(signature, `${fn} is not in the API`);
     const blocks = [...calls.matchAll(new RegExp(`^( *)(?:val \\w+ = )?${fn}\\(\\n((?:\\1    .*\\n)+)`, "gm"))];

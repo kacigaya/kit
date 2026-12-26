@@ -2,7 +2,7 @@
 
 import { type CSSProperties, Fragment, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { LICENSES, type IconName } from "./demo-data";
-import { AboutHero, AddMenu, Button, Choices, Group, Icon, IconButton, Licenses, type LicenseList, Loader, Menu, Modal, NavBar, NumberField, Pages, Row, SliderRow, Status, ThemeRows, TopBar, useLook, Wave } from "./kit";
+import { AboutHero, AddMenu, Button, Choices, Group, Icon, IconButton, Licenses, type LicenseList, Loader, Menu, Modal, NavBar, NumberField, NumberScroll, Pages, Row, SliderRow, SplitButton, Status, ThemeRows, TopBar, useLook, Wave } from "./kit";
 
 const KIT = "https://github.com/kacigaya/kit";
 const LANGUAGES = ["English", "Français", "Deutsch"];
@@ -121,6 +121,7 @@ const SORTS = ["Recently added", "Name", "Most songs"];
 
 function FiltersDemo() {
   const [lists, setLists] = useState(PLAYLISTS);
+  const [query, setQuery] = useState("");
   const [chips, setChips] = useState<number[]>([]);
   const [sort, setSort] = useState(0);
   const [first, setFirst] = useState(false);
@@ -130,7 +131,7 @@ function FiltersDemo() {
   const tests = [(p: Playlist) => !!p.downloaded, (p: Playlist) => p.songs >= 50, (p: Playlist) => !!p.shared];
   const orders = [(a: Playlist, b: Playlist) => b.id - a.id, (a: Playlist, b: Playlist) => a.name.localeCompare(b.name), (a: Playlist, b: Playlist) => b.songs - a.songs];
   const shown = lists
-    .filter((p) => chips.every((c) => tests[c](p)))
+    .filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()) && chips.every((c) => tests[c](p)))
     .sort((a, b) => (first ? Number(!!b.downloaded) - Number(!!a.downloaded) : 0) || orders[sort](a, b));
   const add = (name: string, songs: number) => setLists((l) => [...l, { id: l.length + 1, name: `${name} ${l.length - 3}`, songs }]);
   return (
@@ -151,6 +152,11 @@ function FiltersDemo() {
           </span>
         </TopBar>
         <div className="k-list">
+          <div className="k-search">
+            <Icon n="search" size={24} />
+            <input type="text" enterKeyHint="search" placeholder="Search playlists" aria-label="Search playlists" value={query} onChange={(e) => setQuery(e.target.value)} />
+            {query && <IconButton n="close" label="Clear search" onClick={() => setQuery("")} />}
+          </div>
           <div className="k-chips" role="group" aria-label="Filters">
             {["Downloaded", "50 songs or more", "Shared"].map((label, i) => (
               <button key={label} type="button" aria-pressed={chips.includes(i)} onClick={() => setChips(chips.includes(i) ? chips.filter((c) => c !== i) : [...chips, i])}>
@@ -159,6 +165,7 @@ function FiltersDemo() {
               </button>
             ))}
           </div>
+          <span className="k-summary k-count" role="status">{shown.length} of {lists.length} playlists</span>
           {shown.length ? (
             <Group>
               {shown.map((p) => (
@@ -166,7 +173,7 @@ function FiltersDemo() {
               ))}
             </Group>
           ) : (
-            <Status title="No playlist found" text="No playlist matches all filters." icon="search" action="Clear filters" onAction={() => setChips([])} />
+            <Status title="No playlist found" text="No playlist matches all filters." icon="search" action="Clear filters" onAction={() => { setChips([]); setQuery(""); }} />
           )}
         </div>
       </div>
@@ -259,12 +266,131 @@ function DialogsDemo() {
   );
 }
 
+const NAV: [string, IconName][] = [["Now", "ls_sun_cloud"], ["Radar", "ls_radar"], ["Alerts", "notifications_active"]];
+
 function NavigationDemo() {
   const [tab, setTab] = useState(0);
+  const [wide, setWide] = useState(0);
   return (
     <Stage>
-      <NavBar tabs={[["Now", "ls_sun_cloud"], ["Radar", "ls_radar"], ["Alerts", "notifications_active"]]} selected={tab} onSelect={setTab} />
+      <Choices label="Window width" choices={[["Phone", "home"], ["600 dp or wider", "open_in_new"]]} selected={wide} onSelect={setWide} />
+      <div className={wide ? "k-window wide" : "k-window"}>
+        {wide > 0 && (
+          <div className="k-rail" role="group" aria-label="Tabs">
+            {NAV.map(([label, icon], i) => (
+              <button key={label} type="button" aria-current={i === tab ? "page" : undefined} onClick={() => setTab(i)}><span><Icon n={icon} size={24} /></span>{label}</button>
+            ))}
+          </div>
+        )}
+        <span className="k-headline">{NAV[tab][0]}</span>
+        {!wide && <NavBar tabs={NAV} selected={tab} onSelect={setTab} />}
+      </div>
     </Stage>
+  );
+}
+
+const ACTIONS: [string, IconName][] = [["Favorite", "favorite"], ["Add to queue", "playlist_add"], ["Download", "download"], ["Share", "ios_share"], ["Rename", "edit"], ["Delete", "delete"]];
+const FITS = 4;
+
+function SelectionDemo() {
+  const [selected, setSelected] = useState([4, 2]);
+  const [note, setNote] = useState("");
+  const [more, setMore] = useState(false);
+  const close = useCallback(() => setMore(false), []);
+  const run = (label: string) => setNote(`${label}: ${selected.length} ${selected.length === 1 ? "playlist" : "playlists"}`);
+  return (
+    <Frame height={480}>
+      <div className="k-page">
+        <TopBar title={`${selected.length} selected`} subtitle={note || "Tap a playlist to select it."} />
+        <div className="k-list">
+          <Group>
+            {PLAYLISTS.map((p) => (
+              <Row key={p.id} title={p.name} summary={`${p.songs} songs`} icon="queue_music" checked={selected.includes(p.id)} onChecked={(on) => setSelected(on ? [...selected, p.id] : selected.filter((id) => id !== p.id))} />
+            ))}
+          </Group>
+        </div>
+      </div>
+      {selected.length > 0 && (
+        <div className="k-toolbar" role="toolbar" aria-label="Actions for the selected playlists">
+          {ACTIONS.slice(0, FITS).map(([label, icon]) => <IconButton key={label} n={icon} label={label} onClick={() => run(label)} />)}
+          <span className="k-anchor">
+            <IconButton n="more_vert" label="More options" expanded={more} onClick={() => setMore(!more)} />
+            <Menu open={more} label="More options" onClose={close} groups={[ACTIONS.slice(FITS).map(([label]) => ({ label, onClick: () => run(label) }))]} />
+          </span>
+        </div>
+      )}
+    </Frame>
+  );
+}
+
+function ButtonsDemo() {
+  const [note, setNote] = useState("Nothing sent yet.");
+  const items = [{ label: "Schedule send", onClick: () => setNote("Scheduled for tomorrow.") }, { label: "Copy link", onClick: () => setNote("Link copied.") }];
+  return (
+    <Stage>
+      <SplitButton kind="filled" icon="ios_share" label="Send now" onClick={() => setNote("Sent.")} more="More ways to send" items={items} />
+      <SplitButton kind="tonal" icon="ios_share" label="Send now" onClick={() => setNote("Sent.")} more="More ways to send" items={items} />
+      <span className="k-body k-note" role="status">{note}</span>
+    </Stage>
+  );
+}
+
+const TODAY = 9;
+const DAYS = 31;
+const FIRST = 5;
+
+function PickersDemo() {
+  const [open, setOpen] = useState<"date" | "time" | null>("date");
+  const [day, setDay] = useState(14);
+  const [draft, setDraft] = useState(14);
+  const [time, setTime] = useState([9, 30]);
+  const [clock, setClock] = useState([9, 30]);
+  const [typing, setTyping] = useState(false);
+  const two = (v: number) => String(v).padStart(2, "0");
+  const valid = clock[0] >= 0 && clock[0] < 24 && clock[1] >= 0 && clock[1] < 60;
+  const close = () => setOpen(null);
+  const parts: [string, number][] = [["Hours", 23], ["Minutes", 59]];
+  const change = (i: number, v: number) => setClock((c) => c.map((old, j) => (j === i ? v : old)));
+  return (
+    <Frame height={600}>
+      <div className="k-page" inert={!!open}>
+        <TopBar title="Schedule" />
+        <div className="k-list">
+          <Group>
+            <Row title="Date" summary={`${day} January 2027`} icon="history" trailing={<Icon n="chevron_right" />} onClick={() => { setDraft(day); setOpen("date"); }} />
+            <Row title="Time" summary={`${two(time[0])}:${two(time[1])}`} icon="timer" trailing={<Icon n="chevron_right" />} onClick={() => { setClock(time); setTyping(false); setOpen("time"); }} />
+          </Group>
+        </div>
+      </div>
+      <Modal open={open === "date"} kind="dialog" label="Select date" onClose={close}>
+        <span className="k-summary">Select date</span>
+        <span className="k-dialog-title">{draft} January 2027</span>
+        <div className="k-calendar" role="group" aria-label="January 2027">
+          {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} aria-hidden="true">{d}</span>)}
+          {Array.from({ length: DAYS }, (_, i) => i + 1).map((d) => (
+            <button key={d} type="button" style={d === 1 ? { gridColumnStart: FIRST } : undefined} disabled={d < TODAY} className={d === TODAY ? "today" : undefined} aria-pressed={d === draft} aria-label={`${d} January 2027`} onClick={() => setDraft(d)}>{d}</button>
+          ))}
+        </div>
+        <div className="k-buttons">
+          <Button kind="text" onClick={close}>Cancel</Button>
+          <Button onClick={() => { setDay(draft); close(); }}>OK</Button>
+        </div>
+      </Modal>
+      <Modal open={open === "time"} kind="dialog" label="Choose time" onClose={close}>
+        <span className="k-sheet-title">Choose time</span>
+        <div className="k-clock">
+          {parts.map(([label, max], i) => typing
+            ? <input key={label} className={clock[i] > max ? "k-number bad" : "k-number"} inputMode="numeric" aria-label={label} maxLength={2} defaultValue={two(clock[i])} onChange={(e) => change(i, /^\d+$/.test(e.target.value) ? Number(e.target.value) : -1)} />
+            : <NumberScroll key={label} label={label} value={clock[i]} min={0} max={max} digits={2} onChange={(v) => change(i, v)} />)}
+        </div>
+        <div className="k-buttons">
+          <IconButton n="edit" label={typing ? "Scroll the time" : "Type the time"} pressed={typing} onClick={() => { if (valid) setTyping(!typing); }} />
+          <span />
+          <Button kind="text" onClick={close}>Cancel</Button>
+          <Button disabled={!valid} onClick={() => { setTime(clock); close(); }}>OK</Button>
+        </div>
+      </Modal>
+    </Frame>
   );
 }
 
@@ -521,6 +647,8 @@ function StatusDemo() {
         action={online ? "Disconnect" : state === "busy" ? "Connecting" : "Retry"}
         busy={state === "busy"}
         onAction={act}
+        second={online ? undefined : "Open downloads"}
+        onSecond={() => setState("online")}
       />
       <div>
         <div className={online ? "k-fold" : "k-fold open"} inert={online}>
@@ -545,23 +673,29 @@ function StatusDemo() {
 function UpdateDemo() {
   const later = useLater();
   const [minor, setMinor] = useState(0);
-  const [state, setState] = useState<"none" | "checking" | "available" | "downloading" | "ready">("available");
+  const [state, setState] = useState<"none" | "checking" | "available" | "starting" | "downloading" | "verifying" | "ready">("available");
   const [visible, setVisible] = useState(true);
   const [progress, setProgress] = useState(0);
   const next = `1.${minor + 1}.0`;
-  const loading = state === "downloading";
+  const loading = state === "starting" || state === "downloading" || state === "verifying";
   useEffect(() => {
-    if (!loading) return;
+    if (state !== "downloading") return;
     const t = setInterval(() => setProgress((p) => Math.min(100, p + 2)), 100);
     return () => clearInterval(t);
-  }, [loading]);
-  if (loading && progress === 100) setState("ready");
+  }, [state]);
+  useEffect(() => {
+    if (state !== "starting" && state !== "verifying") return;
+    const t = setTimeout(() => setState(state === "starting" ? "downloading" : "ready"), 1400);
+    return () => clearTimeout(t);
+  }, [state]);
+  if (state === "downloading" && progress === 100) setState("verifying");
+  const working = state === "verifying" ? "Verifying download…" : state === "starting" ? "Downloading…" : `Downloading… ${progress}%`;
   const hide = () => setVisible(false);
   const show = () => setVisible(true);
   const update = () => {
     if (state === "available") {
       setProgress(0);
-      setState("downloading");
+      setState("starting");
       return;
     }
     setMinor(minor + 1);
@@ -575,11 +709,11 @@ function UpdateDemo() {
       show();
     });
   };
-  const status = { none: "Last checked just now", checking: "Checking for updates", available: `Version ${next} is available`, downloading: `Downloading ${progress}%`, ready: `Version ${next} is ready` }[state];
+  const status = { none: "Last checked just now", checking: "Checking for updates", available: `Version ${next} is available`, starting: working, downloading: working, verifying: working, ready: `Version ${next} is ready` }[state];
   const trailing =
     loading ? (
-      <button type="button" className="k-ring" aria-label={`Downloading ${progress}%. Show the update`} onClick={show}>
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx={24} cy={24} r={20} /><circle cx={24} cy={24} r={20} pathLength={100} strokeDasharray={`${progress} 100`} /></svg>
+      <button type="button" className="k-ring" aria-label={`${working} Show the update`} onClick={show}>
+        <svg className={state === "downloading" ? undefined : "unknown"} viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx={24} cy={24} r={20} /><circle cx={24} cy={24} r={20} pathLength={100} strokeDasharray={`${state === "downloading" ? progress : 30} 100`} /></svg>
       </button>
     ) : state === "none" || state === "checking" ? <Button kind="tonal" size="small" icon="download" busy={state === "checking"} onClick={check}>Check</Button>
     : <Button size="small" onClick={show}>{state === "ready" ? "Install" : "Update"}</Button>;
@@ -595,14 +729,14 @@ function UpdateDemo() {
       </div>
       <Modal open={visible} kind="sheet" label={`Kit ${next} is ready`} onClose={hide}>
         <div className="k-update">
-          <span className={`k-update-icon ${state}`}><Icon n="kit" size={32} /></span>
+          <span className={`k-update-icon ${loading ? "downloading" : state}`}><Icon n="kit" size={32} /></span>
           <span className="k-update-title">Kit {next} is ready</span>
           <span className="k-body">You have version 1.{minor}.0. The update keeps your data.</span>
           <ul>
             <li>New About links.</li>
             <li>ThemePicker follows the font size.</li>
           </ul>
-          {loading && <><Wave value={progress / 100} label="Download" /><span className="k-percent">Downloading… {progress}%</span></>}
+          {loading && <><Wave value={state === "downloading" ? progress / 100 : null} label="Download" /><span className="k-percent">{working}</span></>}
           {loading ? <Button size="medium" kind="tonal" onClick={() => setState("available")}>Cancel download</Button> : <Button size="medium" onClick={update}>{state === "ready" ? "Install" : "Update"}</Button>}
           <Button kind="text" onClick={hide}>{loading ? "Hide, keep downloading" : "Later"}</Button>
         </div>
@@ -619,6 +753,9 @@ const DEMOS: Record<string, (props: { version: string }) => ReactNode> = {
   filters: FiltersDemo,
   dialogs: DialogsDemo,
   navigation: NavigationDemo,
+  selection: SelectionDemo,
+  buttons: ButtonsDemo,
+  pickers: PickersDemo,
   about: AboutDemo,
   licenses: LicensesDemo,
   back: BackDemo,

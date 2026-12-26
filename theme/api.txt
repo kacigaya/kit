@@ -60,6 +60,10 @@ package app.kit.theme {
     field public static final app.kit.theme.Space INSTANCE;
   }
 
+  public final class SystemBarsKt {
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void SystemBarIcons(app.kit.theme.ThemeMode themeMode);
+  }
+
   public enum ThemeMode {
     enum_constant public static final app.kit.theme.ThemeMode Dark;
     enum_constant public static final app.kit.theme.ThemeMode Light;

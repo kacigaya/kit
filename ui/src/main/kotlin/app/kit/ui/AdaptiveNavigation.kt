@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarScrollBehavior
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailItem
@@ -22,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
@@ -48,7 +51,7 @@ fun <K> AdaptiveNavigation(
                         selected = selected == key,
                         onClick = { onSelect(key) },
                         icon = icon,
-                        label = { Text(label) },
+                        label = { Text(label, textAlign = TextAlign.Center, style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto)) },
                         railExpanded = false,
                     )
                 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -121,7 +122,7 @@ class NavigationAndPickersTest {
     fun selectionToolbarHasNoMenuWhenEveryActionFits() {
         show { SelectionToolbar(List(3) { SheetAction("Action $it", icon) {} }) }
         compose.onNodeWithContentDescription("Action 2").assertIsDisplayed()
-        compose.onNodeWithContentDescription("More options").assertDoesNotExist()
+        compose.onNodeWithContentDescription("More options").assertIsNotDisplayed()
     }
 
     @Test

@@ -233,7 +233,8 @@ class ScreenshotTest(private val variant: String) {
     @Test
     fun splitButton() = capture("split-button") {
         val dot = rememberVectorPainter(Dot)
-        val menu = AboutMenu("More ways to send", dot, listOf(AboutMenuItem("Schedule send", dot) {}))
+        val arrow = rememberVectorPainter(Dot)
+        val menu = AboutMenu("More ways to send", arrow, listOf(AboutMenuItem("Schedule send", dot) {}))
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SplitButton("Send now", {}, menu, icon = dot)
             SplitButton("Send now", {}, menu, tonal = true)

@@ -1,20 +1,23 @@
 package app.kit.ui
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.TimeScroll
@@ -28,10 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.kit.theme.Space
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -69,8 +74,10 @@ fun DateDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        confirmButton = { Button({ picked?.let(onConfirm) }, ButtonDefaults.shapes(), enabled = picked != null) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onDismiss, ButtonDefaults.shapes()) { Text(cancelLabel) } },
+        confirmButton = {
+            Button({ picked?.let(onConfirm) }, ButtonDefaults.shapes(), Modifier.padding(end = Space.S8, bottom = Space.S8), enabled = picked != null) { Text(confirmLabel) }
+        },
+        dismissButton = { TextButton(onDismiss, ButtonDefaults.shapes(), Modifier.padding(bottom = Space.S8)) { Text(cancelLabel) } },
     ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
 }
 
@@ -93,19 +100,26 @@ fun TimeDialog(
     val state = rememberTimePickerState(time.hour, time.minute, DateFormat.is24HourFormat(LocalContext.current))
     var typing by rememberSaveable { mutableStateOf(false) }
     val shapes = TimePickerDefaults.shapes()
-    TimePickerDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) },
-        modeToggleButton = {
-            TimePickerDialogDefaults.ScrollDisplayModeToggle(
-                onDisplayModeChange = { typing = !typing },
-                displayMode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Scroll,
-            )
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f).semantics { heading() })
+                TimePickerDialogDefaults.ScrollDisplayModeToggle(
+                    onDisplayModeChange = { typing = !typing },
+                    displayMode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Scroll,
+                )
+            }
+        },
+        text = {
+            Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                if (typing) TimeInput(state, shapes) else TimeScroll(state, shapes)
+            }
         },
         confirmButton = {
             Button({ onConfirm(LocalTime.of(state.hour, state.minute)) }, ButtonDefaults.shapes(), enabled = state.isInputValid) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onDismiss, ButtonDefaults.shapes()) { Text(cancelLabel) } },
-    ) { if (typing) TimeInput(state, shapes) else TimeScroll(state, shapes) }
+    )
 }
