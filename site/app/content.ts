@@ -175,7 +175,7 @@ export const entries: Entry[] = [
         ),
     ),
 )`,
-    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "A menu with three sort orders and, after a gap, a Downloaded first option" }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
+    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
   },
   {
     id: "dialogs",

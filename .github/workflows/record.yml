@@ -18,13 +18,13 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"'
-      - run: ./gradlew --no-daemon --continue :ui:metalavaGenerateSignatureRelease :ui:testDebugUnitTest -Proborazzi.test.record=true
+      - run: ./gradlew --no-daemon --continue build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: recorded
+          name: reports
           path: |
-            ui/api.txt
-            ui/src/test/screenshots
-            ui/build/test-results/testDebugUnitTest
+            **/build/reports/**
+            **/build/outputs/roborazzi/**
+            **/build/test-results/**
           retention-days: 3

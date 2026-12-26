@@ -108,7 +108,7 @@ class ScreenshotTest(private val variant: String) {
         node.captureRoboImage("src/test/screenshots/$name-$variant.png", roborazziOptions = options)
     }
 
-    private fun captureWindows(name: String, tag: String? = null, content: @Composable () -> Unit) {
+    private fun captureWindows(name: String, content: @Composable () -> Unit) {
         if (variant == "font200") RuntimeEnvironment.setFontScale(2f)
         compose.setContent {
             KitTheme(TestBrand, if (variant == "dark") ThemeMode.Dark else ThemeMode.Light, dynamicColor = false) {
@@ -116,8 +116,7 @@ class ScreenshotTest(private val variant: String) {
             }
         }
         compose.waitForIdle()
-        val path = "src/test/screenshots/$name-$variant.png"
-        if (tag != null) compose.onNodeWithTag(tag).captureRoboImage(path, roborazziOptions = options) else captureScreenRoboImage(path, options)
+        captureScreenRoboImage("src/test/screenshots/$name-$variant.png", options)
     }
 
     @Test
@@ -412,7 +411,7 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
-    fun choiceMenu() = captureWindows("choice-menu", tag = "menu") {
+    fun choiceMenu() = captureWindows("choice-menu") {
         Box(Modifier.padding(16.dp)) {
             ChoiceMenu(
                 expanded = true,
@@ -421,7 +420,6 @@ class ScreenshotTest(private val variant: String) {
                     listOf(MenuChoice("Recently added", true) {}, MenuChoice("Name", false) {}, MenuChoice("Most songs", false) {}),
                     listOf(MenuChoice("Downloaded first", false, combines = true) {}),
                 ),
-                modifier = Modifier.testTag("menu"),
             )
         }
     }

@@ -52,7 +52,6 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 | `NumberField` | <img src="ui/src/test/screenshots/number-field-light.png" width="320" alt="NumberField, light theme"> | <img src="ui/src/test/screenshots/number-field-dark.png" width="320" alt="NumberField, dark theme"> |
 | `ProgressRow` | <img src="ui/src/test/screenshots/progress-row-light.png" width="320" alt="ProgressRow, light theme"> | <img src="ui/src/test/screenshots/progress-row-dark.png" width="320" alt="ProgressRow, dark theme"> |
 | `FilterChips` | <img src="ui/src/test/screenshots/filter-chips-light.png" width="320" alt="FilterChips, light theme"> | <img src="ui/src/test/screenshots/filter-chips-dark.png" width="320" alt="FilterChips, dark theme"> |
-| `ChoiceMenu` | <img src="ui/src/test/screenshots/choice-menu-light.png" width="320" alt="ChoiceMenu, light theme"> | <img src="ui/src/test/screenshots/choice-menu-dark.png" width="320" alt="ChoiceMenu, dark theme"> |
 | `AddMenu` | <img src="ui/src/test/screenshots/add-menu-light.png" width="320" alt="AddMenu, light theme"> | <img src="ui/src/test/screenshots/add-menu-dark.png" width="320" alt="AddMenu, dark theme"> |
 
 </details>
