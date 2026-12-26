@@ -123,9 +123,9 @@ fun ProgressRow(
     }
     val headline: @Composable () -> Unit = { Text(title, style = MaterialTheme.typography.titleMedium) }
     if (onClick != null) {
-        SegmentedListItem(onClick, shapes, modifier, leadingContent = leading, trailingContent = trailing, supportingContent = bar, colors = rowColors(), content = headline)
+        SegmentedListItem(onClick, shapes, modifier, verticalAlignment = Alignment.CenterVertically, leadingContent = leading, trailingContent = trailing, supportingContent = bar, colors = rowColors(), content = headline)
     } else {
-        SegmentedListItem(shapes, modifier, leadingContent = leading, trailingContent = trailing, supportingContent = bar, colors = rowColors(), content = headline)
+        SegmentedListItem(shapes, modifier, verticalAlignment = Alignment.CenterVertically, leadingContent = leading, trailingContent = trailing, supportingContent = bar, colors = rowColors(), content = headline)
     }
 }
 

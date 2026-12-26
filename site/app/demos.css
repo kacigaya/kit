@@ -239,12 +239,7 @@
 }
 
 .kit .k-row.tall {
-  align-items: flex-start;
   min-height: 88px;
-}
-
-.k-row.tall .k-switch {
-  align-self: center;
 }
 
 .kit a.k-row:hover,
