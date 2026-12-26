@@ -42,6 +42,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kit.theme.Space
 
+/** The icon of [StatusMessage] on its shape. */
+internal val StatusIconSize = 32.dp
+
 /**
  * A message for empty, error and offline states. It takes the full width and the height that
  * [modifier] sets: pass `Modifier.fillMaxSize()` for a full pane, nothing for an inline message.
@@ -109,7 +112,7 @@ fun StatusMessage(
                             ),
                         )
                         Icon(
-                            icon, null, Modifier.size(32.dp),
+                            icon, null, Modifier.size(StatusIconSize),
                             tint = if (animateIcon) MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                         )

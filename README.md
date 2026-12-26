@@ -236,7 +236,7 @@ UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ..., s
 
 - Components are stateless. They take content as slots and parameters.
 - `modifier: Modifier = Modifier` is the first optional parameter.
-- Icons are a `Painter` from the app, usually `painterResource(R.drawable.ic_name)`. Exception: the check and the cross in the switch of `SettingsRow`, and the check in `FilterChips` and `ChoiceMenu`.
+- Icons are a `Painter` from the app, usually `painterResource(R.drawable.ic_name)`. Use one painter for each icon size: a vector painter caches one image, so one of two sizes can look clipped or too large. For example, call `painterResource` again for the icon of `AboutWhatsNewButton` (18 dp) and of `AboutLinkRow` (20 dp). Exception: the check and the cross in the switch of `SettingsRow`, and the check in `FilterChips` and `ChoiceMenu`.
 - kit has no string resources. Apps pass every text.
 - Small view state stays inside the component that shows it, such as the search text and the open rows of `LicensesScreen`.
 - kit has no DataStore, ViewModel or route types. Exception: `:update` keeps its check time in SharedPreferences and runs its work in the scope the app passes.
