@@ -93,7 +93,11 @@ export type Look = { mode: number; dynamic: boolean };
 const MODES = ["", "k-light", "k-dark"];
 
 export function useLook(theme: string) {
-  const [look, setLook] = useState<Look>({ mode: 0, dynamic: false });
+  const [look, showLook] = useState<Look>({ mode: 0, dynamic: false });
+  const setLook = (next: Look) => {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) showLook(next);
+    else document.startViewTransition(() => flushSync(() => showLook(next)));
+  };
   const wallpaper = theme === "muzik" ? "t-itivio" : "t-muzik";
   return { look, setLook, themed: `${look.dynamic ? wallpaper : `t-${theme}`} ${MODES[look.mode]}` };
 }

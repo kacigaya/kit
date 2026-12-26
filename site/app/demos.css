@@ -1928,3 +1928,8 @@ input:focus-visible ~ .k-thumb .k-tip {
     transform: rotate(360deg);
   }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}

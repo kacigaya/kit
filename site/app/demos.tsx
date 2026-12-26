@@ -649,7 +649,7 @@ function StatusDemo() {
         busy={state === "busy"}
         onAction={act}
         second={online ? undefined : "Open downloads"}
-        onSecond={() => setState("online")}
+        onSecond={() => later(0, () => setState("online"))}
       />
       <div>
         <div className={online ? "k-fold" : "k-fold open"} inert={online}>
