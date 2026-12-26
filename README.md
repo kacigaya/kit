@@ -224,6 +224,7 @@ UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ..., s
   - The APK is at most 200 MB, and its SHA-256 must match the checksum file.
   - The package name must match, and the version code must be higher.
   - Android refuses an APK signed with another key.
+- `UpdateSheet` shows the release notes without headings and without a line that starts with "Requires Android", because the app is already installed.
 - `UpdateController.visible` says whether to show `UpdateSheet`. `hide()` closes the sheet, and the offer or the download continues in `UpdateCheckRow`. `show()` opens it again. `cancel()` stops a download and keeps the offer. A later `check()` shows a hidden offer again.
 - After the download, the sheet stays open in the `Ready` state with an install button, because Android 10+ does not open the installer from the background. If the user hid the sheet, the installer does not open by itself. `install()` opens it, or downloads again if the file is gone. `dismiss()` drops the offer and deletes the file. A forced `check()` still runs in this state.
 - The app writes the `status` of `UpdateCheckRow` for each state, such as "Version 1.1.0 is available".

@@ -59,6 +59,13 @@ class UpdateSheetTest {
     }
 
     @Test
+    fun releaseNotesLeaveOutHeadingsAndTheInstallLine() {
+        val notes = "## 1.1.0\n\n- New About links.\n- Requires Android 12 for dynamic color.\n\nRequires Android 8.0 or later. Install `kit-1.1.0.apk` over the previous version."
+        assertEquals("• New About links.\n• Requires Android 12 for dynamic color.", releaseNotes(notes))
+        assertEquals("", releaseNotes("Requires Android 8.0 or later."))
+    }
+
+    @Test
     fun theButtonsFollowTheState() {
         showSheet()
         compose.onNodeWithText("Update").performClick()

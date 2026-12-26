@@ -64,7 +64,7 @@ class UpdateStrings(
 
 internal fun releaseNotes(markdown: String): String = markdown.lines()
     .map { it.trim().replace("`", "") }
-    .filterNot { it.startsWith("#") }
+    .filterNot { it.startsWith("#") || it.startsWith("Requires Android") }
     .joinToString("\n") { if (it.startsWith("- ")) "• ${it.drop(2)}" else it }
     .replace(Regex("\n{3,}"), "\n\n")
     .trim()
