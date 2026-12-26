@@ -220,6 +220,7 @@ private fun TypedNumber(
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(text, range) {
         report(numberIn(text.text, range) == null)
+        report(numberIn(text.text, range) == null)
         snapshotFlow { text.text.toString() }.drop(1).collect {
             val number = numberIn(it, range)
             report(number == null)
