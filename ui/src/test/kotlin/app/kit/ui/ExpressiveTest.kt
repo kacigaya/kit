@@ -41,9 +41,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.height
 import app.kit.theme.KitTheme
 import app.kit.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -203,13 +203,16 @@ class ExpressiveTest {
 
     @Test
     fun numberFieldGoesBackWhenTheAppKeepsItsValue() {
-        numberField({ 40 }) {}
+        val reported = mutableListOf<Int>()
+        numberField({ 40 }) { reported += it }
         val field = compose.onNodeWithContentDescription("Minutes")
-        field.performTouchInput { down(center); moveBy(Offset(0f, -height * 0.7f)); up() }
+        field.performTouchInput { swipeUp() }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(2_000)
         compose.waitForIdle()
         field.assert(hasStateDescription("40"))
+        assertEquals(true, reported.max() > 41)
+        assertEquals(40, reported.last())
     }
 
     @Test
@@ -232,6 +235,23 @@ class ExpressiveTest {
         compose.waitForIdle()
         assertEquals(listOf(7), reported)
         compose.onNodeWithContentDescription("Minutes").assert(hasStateDescription("7"))
+    }
+
+    @Test
+    fun numberFieldDropsATypedErrorWhenItsLayoutChanges() {
+        val width = mutableStateOf(380.dp)
+        show {
+            Box(Modifier.width(width.value)) { NumberField("Minutes", 30, {}, 1..90, icon, "Type the minutes", "Enter 1 to 90") }
+        }
+        compose.onNodeWithContentDescription("Type the minutes").performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("95")
+        compose.onNodeWithText("Enter 1 to 90").assertIsDisplayed()
+        compose.runOnIdle { width.value = 250.dp }
+        compose.waitForIdle()
+        compose.onNodeWithText("Enter 1 to 90").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).performImeAction()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Minutes").assert(hasStateDescription("30"))
     }
 
     @Test
@@ -324,7 +344,7 @@ class ExpressiveTest {
                 NumberField("Minutes", 30, {}, 1..90, icon, "Type the minutes", "Enter 1 to 90")
             }
         }
-        fun height() = compose.onNodeWithContentDescription("Minutes").getBoundsInRoot().height.value
+        fun height() = compose.onNodeWithContentDescription("Minutes").fetchSemanticsNode().size.height / compose.density.density
         assertEquals(120f, height(), 0.5f)
         compose.runOnIdle { fontScale.floatValue = 2f }
         compose.waitForIdle()
