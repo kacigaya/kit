@@ -190,7 +190,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
 - `RadioRow` is for longer choices. Put the rows in `SettingsGroup(Modifier.selectableGroup())`.
 - `SliderRow` shows `valueText` beside the title and above the handle during a drag. The app writes it, such as "4 s" or "Off".
-- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap. The digits follow the system text size, and a field that gets too wide moves below its label.
+- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap. The digits follow the system text size, and the field moves below its label when the label does not fit beside it.
 - `ProgressRow` has the height of a `SettingsRow` with a summary. Swap the two when the work starts and ends.
 - `ActionSheet` closes before it runs an action, so the action can open `ConfirmDialog` or `NameDialog`. Its `primary` buttons stack from font scale 1.5.
 - `ConfirmDialog` and `NameDialog` stay open until the app removes them in `onConfirm` and `onDismiss`. `NameDialog` trims the text and refuses a blank one. With `limit = NameLimit(100, "...")`, it shows a counter and refuses longer text.

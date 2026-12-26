@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -113,8 +114,9 @@ fun ProgressRow(
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index, count)
     val leading: (@Composable () -> Unit)? = icon?.let { { RowIcon(it) } }
+    val summaryHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() }
     val bar: @Composable () -> Unit = {
-        Box(Modifier.fillMaxWidth().heightIn(min = 20.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = summaryHeight), contentAlignment = Alignment.Center) {
             LinearWavyProgressIndicator(progress, Modifier.fillMaxWidth().semantics { contentDescription = progressLabel })
         }
     }

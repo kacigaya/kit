@@ -3,6 +3,7 @@ package app.kit.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -53,11 +54,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kit.theme.Space
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 
 private fun fieldWidth(digits: Int): Dp = when {
@@ -66,16 +70,20 @@ private fun fieldWidth(digits: Int): Dp = when {
     else -> 186.dp
 }
 
-private val MaxFieldWidthBesideLabel = 200.dp
+private val TypeButtonSize = 48.dp
+
+/** How long the app has to store a scrolled number before the field goes back to the value of the app. */
+private const val RejectedAfterMillis = 500L
 
 internal fun numberIn(text: CharSequence, range: IntRange): Int? = text.toString().toIntOrNull()?.takeIf { it in range }
 
 /**
  * A row to pick a number from [range] with a scroll field, [index] of [count] in its group. The button with
  * [typeIcon] switches to the keyboard, and [errorText] shows while the typed number is not in [range].
- * [onValueChange] gets each number that passes the center, and never one outside [range]. [range] holds zero or
- * positive numbers of up to four digits. The field grows with the system text size. When it gets too wide to stand
- * beside [label], it moves below.
+ * [onValueChange] gets each number that passes the center, and never one outside [range]. If the app keeps another
+ * [value], the field scrolls back to it after half a second. [range] holds zero or
+ * positive numbers of up to four digits. The field grows with the system text size. When [label] does not fit beside
+ * it on one line, the field moves below.
  */
 @Composable
 fun NumberField(
@@ -100,6 +108,8 @@ fun NumberField(
     val scale = with(density) { digit.toDp() } / digit.value.dp
     val width = fieldWidth(range.last.toString().length)
     val height = ScrollFieldDefaults.ScrollFieldHeight
+    val measurer = rememberTextMeasurer()
+    val labelWidth = with(density) { measurer.measure(label, MaterialTheme.typography.titleMedium, maxLines = 1).size.width.toDp() }
     val field: @Composable (Modifier) -> Unit = { size ->
         CompositionLocalProvider(LocalDensity provides Density(density.density * scale, 1f)) {
             if (typing) {
@@ -132,16 +142,18 @@ fun NumberField(
         ) { Icon(typeIcon, typeLabel, Modifier.size(24.dp)) }
     }
     Surface(modifier.fillMaxWidth(), ListItemDefaults.segmentedShapes(index, count).shape, scheme.surfaceContainer) {
-        val padding = Modifier.padding(horizontal = Space.S16, vertical = Space.S12)
-        if (width * scale > MaxFieldWidthBesideLabel) {
-            Column(padding, verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically, content = heading)
-                field(Modifier.fillMaxWidth().height(height))
-            }
-        } else {
-            Row(padding, Arrangement.spacedBy(Space.S12), Alignment.CenterVertically) {
-                heading()
-                field(Modifier.size(width, height))
+        BoxWithConstraints(Modifier.padding(horizontal = Space.S16, vertical = Space.S12)) {
+            val besideLabel = width * scale + TypeButtonSize + Space.S12 * 2
+            if (labelWidth > maxWidth - besideLabel) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically, content = heading)
+                    field(Modifier.fillMaxWidth().height(height))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically) {
+                    heading()
+                    field(Modifier.size(width, height))
+                }
             }
         }
     }
@@ -151,11 +163,17 @@ fun NumberField(
 private fun ScrolledNumber(label: String, value: Int, onValueChange: (Int) -> Unit, range: IntRange, enabled: Boolean, modifier: Modifier) {
     val state = rememberScrollFieldState(range.last - range.first + 1, value.coerceIn(range) - range.first)
     val change by rememberUpdatedState(onValueChange)
+    val wanted by rememberUpdatedState(value.coerceIn(range) - range.first)
     val sent = remember { mutableSetOf<Int>() }
     LaunchedEffect(state) {
-        snapshotFlow { state.selectedOption }.drop(1).collect {
+        snapshotFlow { state.selectedOption }.drop(1).collectLatest {
             sent += range.first + it
             change(range.first + it)
+            delay(RejectedAfterMillis)
+            if (wanted != state.selectedOption) {
+                sent.clear()
+                state.animateScrollToOption(wanted)
+            }
         }
     }
     LaunchedEffect(value) {

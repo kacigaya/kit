@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import app.kit.theme.KitTheme
 import app.kit.theme.ThemeMode
@@ -123,8 +125,9 @@ class ExpressiveTest {
         assertEquals(emptyList<String>(), names)
         field.performTextReplacement(" Running ")
         compose.onNodeWithText("Save").performClick()
+        field.performTextReplacement("A\nrun\n")
         field.performImeAction()
-        assertEquals(listOf("Running", "Running"), names)
+        assertEquals(listOf("Running", "A run"), names)
     }
 
     @Test
@@ -196,6 +199,17 @@ class ExpressiveTest {
         compose.waitForIdle()
         field.assert(hasStateDescription(value.intValue.toString()))
         assertEquals(true, value.intValue > 45)
+    }
+
+    @Test
+    fun numberFieldGoesBackWhenTheAppKeepsItsValue() {
+        numberField({ 40 }) {}
+        val field = compose.onNodeWithContentDescription("Minutes")
+        field.performTouchInput { down(center); moveBy(Offset(0f, -height * 0.7f)); up() }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        field.assert(hasStateDescription("40"))
     }
 
     @Test
@@ -322,6 +336,20 @@ class ExpressiveTest {
     }
 
     @Test
+    fun numberFieldMovesBelowALabelThatDoesNotFitBesideIt() {
+        val label = "Minutes until the music stops"
+        show {
+            Column(Modifier.width(320.dp)) {
+                NumberField("Minutes", 30, {}, 1..90, icon, "Type", "Enter 1 to 90")
+                NumberField(label, 30, {}, 1..90, icon, "Type", "Enter 1 to 90")
+            }
+        }
+        fun below(text: String) = compose.onNodeWithContentDescription(text).getBoundsInRoot().top > compose.onNodeWithText(text).getBoundsInRoot().bottom
+        assertEquals(false, below("Minutes"))
+        assertEquals(true, below(label))
+    }
+
+    @Test
     fun refreshButtonIgnoresTapsWhileItRefreshes() {
         val refreshing = mutableStateOf(false)
         var refreshes = 0
@@ -339,14 +367,21 @@ class ExpressiveTest {
 
     @Test
     fun progressRowKeepsTheHeightOfASettingsRow() {
+        val fontScale = mutableFloatStateOf(1f)
         show {
-            Column {
-                SettingsRow("Night drive", Modifier.testTag("settings"), summary = "42 songs", onClick = {})
-                ProgressRow("Night drive", { 0.4f }, "Downloading", Modifier.testTag("progress"), onClick = {})
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.floatValue)) {
+                Column {
+                    SettingsRow("Night drive", Modifier.testTag("settings"), summary = "42 songs", onClick = {})
+                    ProgressRow("Night drive", { 0.4f }, "Downloading", Modifier.testTag("progress"), onClick = {})
+                }
             }
         }
-        val heights = listOf("settings", "progress").map { compose.onNodeWithTag(it).fetchSemanticsNode().size.height }
-        assertEquals(heights[0], heights[1])
+        for (scale in listOf(1f, 1.3f, 2f)) {
+            compose.runOnIdle { fontScale.floatValue = scale }
+            compose.waitForIdle()
+            val heights = listOf("settings", "progress").map { compose.onNodeWithTag(it).fetchSemanticsNode().size.height }
+            assertEquals("font scale $scale", heights[0].toFloat(), heights[1].toFloat(), 1f)
+        }
         compose.onNodeWithContentDescription("Downloading").assertExists()
     }
 }

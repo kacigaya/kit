@@ -74,7 +74,7 @@ class NameLimit(val max: Int, val error: String)
 
 /**
  * Asks for one line of text, such as a new name. It opens with [initial] selected and the keyboard up. [onConfirm]
- * gets the text without outer spaces, and only if it is not blank and within [limit]. The app closes the dialog in
+ * gets the text without outer spaces and line breaks, and only if it is not blank and within [limit]. The app closes the dialog in
  * [onConfirm] and [onDismiss].
  */
 @Composable
@@ -93,7 +93,7 @@ fun NameDialog(
 ) {
     val state = rememberTextFieldState(initial, TextRange(0, initial.length))
     val focus = remember { FocusRequester() }
-    val name = state.text.trim().toString()
+    val name = state.text.lineSequence().joinToString(" ").trim()
     val tooLong = limit != null && name.length > limit.max
     val valid = name.isNotEmpty() && !tooLong
     val container = MaterialTheme.colorScheme.surfaceContainerLowest
