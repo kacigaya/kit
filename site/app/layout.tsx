@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { site } from "./content";
 import "./tokens.css";
 import "./globals.css";
+import "./demo-themes.css";
+import "./demos.css";
 
 const allo = localFont({ src: "./fonts/allo.woff2", weight: "300 800", display: "swap", variable: "--font-sans" });
 

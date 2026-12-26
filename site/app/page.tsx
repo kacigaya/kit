@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Code } from "./code";
 import * as c from "./content";
+import { Demo, Phone } from "./demos";
 import { GitHubMark } from "./icons";
 import { motionStyle } from "./motion";
 import { kitVersion } from "./version";
 
 const base = process.env.BASE_PATH;
+const avatar = `${base}/apps/developer.webp`;
 const repo = `https://github.com/${c.site.repo}`;
 const SQUIGGLE = "M0 6" + Array.from({ length: 25 }, (_, k) => `Q${k * 8 + 4} ${k % 2 ? 11 : 1} ${(k + 1) * 8} 6`).join("");
 const SECTIONS: [string, string][] = [
@@ -17,20 +17,6 @@ const SECTIONS: [string, string][] = [
   ["helpers", "Links and dates"],
   ["update", "Update check"],
 ];
-
-function pngSize(file: string) {
-  const png = readFileSync(join(process.cwd(), "public/shots", file));
-  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
-}
-
-function Picture({ light, dark, alt, width, height, lazy, className }: { light: string; dark: string; alt: string; width: number; height: number; lazy?: boolean; className?: string }) {
-  return (
-    <picture className={className}>
-      <source media="(prefers-color-scheme: dark)" srcSet={`${base}/${dark}`} />
-      <img src={`${base}/${light}`} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} />
-    </picture>
-  );
-}
 
 function Table({ rows, code }: { rows: [string, string][]; code?: boolean }) {
   return (
@@ -127,13 +113,7 @@ export default function Home() {
               </div>
             </div>
             <figure className="phone">
-              <Picture
-                light="apps/muzik-settings-light.jpg"
-                dark="apps/muzik-settings-dark.jpg"
-                alt="The Settings screen of Muzik, with a theme picker, a dynamic color switch, grouped rows and a floating navigation bar from kit"
-                width={564}
-                height={1222}
-              />
+              <Phone id="muzik" avatar={avatar} />
             </figure>
           </div>
         </section>
@@ -142,21 +122,16 @@ export default function Home() {
           <div>
             <h2 id="apps-title">One About screen, three apps</h2>
             <p>
-              kit started as the shared code of real apps. These pictures show the same component of kit 0.4.0 in each app. The colors, icons and texts come from the app.
+              kit started as the shared code of real apps. These phones show the same component of kit 0.4.0 in each app, and you can use them. The colors, icons and texts come from the app.
             </p>
             <p>kit contains no texts and no icons. Your app passes them, so you can translate every word.</p>
           </div>
           <ul>
             {c.apps.map((a) => (
               <li key={a.repo}>
-                <Picture
-                  light={`apps/${a.file}-light.jpg`}
-                  dark={`apps/${a.file}-dark.jpg`}
-                  alt={`The About screen of ${a.name}`}
-                  width={564}
-                  height={1222}
-                  lazy
-                />
+                <div className="phone">
+                  <Phone id={a.repo} start={["about"]} avatar={avatar} />
+                </div>
                 <a href={`https://github.com/kacigaya/${a.repo}`}>{a.name}</a>
               </li>
             ))}
@@ -235,7 +210,7 @@ export default function Home() {
             <section className="intro" id="components">
               <h2>Components</h2>
               <p>
-                These images come from the tests of kit. The dots stand for the icons that your app passes. The code leaves out imports, and names such as{" "}
+                These are copies of the components in HTML, so you can try them here. The app passes the icons and the texts. The code leaves out imports, and names such as{" "}
                 <code>openLanguage</code> are yours.
               </p>
             </section>
@@ -252,11 +227,7 @@ export default function Home() {
                   <Text text={e.text} />
                 </p>
                 {e.notes && <Notes items={e.notes} />}
-                <div className={e.shots.some((s) => s.tall) ? "stage tall" : "stage"}>
-                  {e.shots.map((s) => (
-                    <Picture key={s.file} light={`shots/${s.file}-light.png`} dark={`shots/${s.file}-dark.png`} alt={s.alt} {...pngSize(`${s.file}-light.png`)} lazy className={s.menu ? "menu" : undefined} />
-                  ))}
-                </div>
+                <Demo id={e.id} version={version} />
                 <Code code={e.code} label={e.title} />
               </section>
             ))}
@@ -275,15 +246,7 @@ export default function Home() {
               </p>
               <Code code={c.updateDependency(version)} label="Update module dependency" />
               <Notes items={c.updateNotes} />
-              <div className="stage tall">
-                <Picture
-                  light="shots/update-sheet-available-light.png"
-                  dark="shots/update-sheet-available-dark.png"
-                  alt="A sheet that offers version 1.1.0 with its release notes, and the buttons Update and Later"
-                  {...pngSize("update-sheet-available-light.png")}
-                  lazy
-                />
-              </div>
+              <Demo id="update" version={version} />
               <Code code={c.updateCode} label="Update check" />
             </section>
           </div>

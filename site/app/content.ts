@@ -1,5 +1,4 @@
-export type Shot = { file: string; alt: string; tall?: boolean; menu?: boolean };
-export type Entry = { id: string; title: string; names: string[]; text: string; notes?: string[]; code: string; shots: Shot[] };
+export type Entry = { id: string; title: string; names: string[]; text: string; notes?: string[]; code: string };
 
 export const site = {
   name: "kit",
@@ -81,10 +80,6 @@ export const entries: Entry[] = [
         onCheckedChange = setAlerts,
     )
 }`,
-    shots: [
-      { file: "settings", alt: "A settings group with a button row, a switch that is on, a switch that is off and a disabled row" },
-      { file: "settings-icon-tiles", alt: "Three settings rows, two of them with an icon on a tile" },
-    ],
   },
   {
     id: "appearance",
@@ -110,7 +105,6 @@ export const entries: Entry[] = [
         count = 2,
     )
 }`,
-    shots: [{ file: "appearance-settings", alt: "A theme picker with System, Light and Dark, a dynamic color switch and a language row" }],
   },
   {
     id: "choices",
@@ -122,7 +116,6 @@ export const entries: Entry[] = [
     selected = selected,
     onSelect = { selected = it },
 )`,
-    shots: [{ file: "choice-buttons", alt: "Three connected buttons, Walk, Bike and Car, with Bike selected" }],
   },
   {
     id: "inputs",
@@ -154,7 +147,6 @@ export const entries: Entry[] = [
         count = 2,
     )
 }`,
-    shots: [{ file: "radio-rows", alt: "Three radio rows, with the selected row in a round shape and one row disabled" }, { file: "slider-row", alt: "Three sliders with thick tracks and an icon inside, one of them disabled" }, { file: "number-field", alt: "A switch row above a scroll field that shows 30 between 29 and 31" }, { file: "progress-row", alt: "A row with a wavy progress bar above a finished row" }],
   },
   {
     id: "filters",
@@ -175,7 +167,6 @@ export const entries: Entry[] = [
         ),
     ),
 )`,
-    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "An open menu with three sort orders, Recently added checked, and a separate Downloaded first item", menu: true }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
   },
   {
     id: "dialogs",
@@ -207,7 +198,6 @@ NameDialog(
     initial = playlist.name,
     limit = NameLimit(100, "Use 100 characters or fewer"),
 )`,
-    shots: [{ file: "action-sheet", alt: "A bottom sheet with two large buttons, a disabled Download row, Rename, and Delete in red", tall: true }, { file: "confirm-dialog", alt: "A dialog that asks to delete a playlist", tall: true }, { file: "name-dialog", alt: "A dialog with a rounded name field and a character counter", tall: true }, { file: "name-dialog-error", alt: "The same dialog in red, with a name over the limit and the Save button disabled", tall: true }],
   },
   {
     id: "navigation",
@@ -223,7 +213,6 @@ NameDialog(
     selected = tab,
     onSelect = { tab = it },
 )`,
-    shots: [{ file: "floating-nav-bar", alt: "A floating bar with three tabs, where the selected tab shows its label" }],
   },
   {
     id: "about",
@@ -255,7 +244,6 @@ AboutScreen(
         }
     }
 }`,
-    shots: [{ file: "about-screen", alt: "An About screen with the app icon, the version, a What's new button with a menu and a group of links", tall: true }],
   },
   {
     id: "licenses",
@@ -279,7 +267,6 @@ AboutScreen(
     onBack = onBack,
     details = LicenseDetails(expandIcon, readLabel = "Read license"),
 )`,
-    shots: [{ file: "licenses-screen", alt: "A search field above open-source components in license groups, with one row open", tall: true }],
   },
   {
     id: "back",
@@ -302,7 +289,6 @@ NavDisplay(
     predictivePopTransitionSpec = { BackCardTransform },
     entryProvider = entries,
 )`,
-    shots: [{ file: "back-card", alt: "A page drawn as a rounded card halfway through the back gesture", tall: true }],
   },
   {
     id: "loading",
@@ -319,7 +305,6 @@ NavDisplay(
         }
     }
 }`,
-    shots: [{ file: "skeleton", alt: "Grey placeholder shapes for an avatar, two text lines and a card" }],
   },
   {
     id: "status",
@@ -335,12 +320,6 @@ NavDisplay(
     actionLabel = "Retry",
     onAction = retry,
 )`,
-    shots: [
-      { file: "status-message", alt: "A No connection message with a Retry button" },
-      { file: "banner", alt: "An offline banner above an error banner with a Try again button" },
-      { file: "refresh-box", alt: "A list with a round loading indicator at its top" },
-      { file: "refresh-button", alt: "Two refresh buttons, one ready and one dimmed while the list refreshes" },
-    ],
   },
 ];
 
@@ -383,8 +362,8 @@ export const updateNotes = [
 
 export const skill = "npx skills add kacigaya/material-3-skill --skill kit-compose";
 
-export const apps = [
-  { name: "Light Sky", file: "light-sky-about", repo: "light-sky" },
-  { name: "itivio", file: "itivio-about", repo: "itivio" },
-  { name: "Muzik", file: "muzik-about", repo: "muzik" },
+export const apps: { name: string; repo: "light-sky" | "itivio" | "muzik" }[] = [
+  { name: "Light Sky", repo: "light-sky" },
+  { name: "itivio", repo: "itivio" },
+  { name: "Muzik", repo: "muzik" },
 ];

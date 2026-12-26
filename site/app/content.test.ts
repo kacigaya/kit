@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as c from "./content.ts";
 import { highlight } from "./highlight.ts";
@@ -41,14 +41,14 @@ test("highlighting keeps the code unchanged and finds each kind", () => {
   ]);
 });
 
-test("every image exists in both themes", () => {
-  const files = [
-    ...c.entries.flatMap((e) => e.shots.map((s) => [`shots/${s.file}`, "png"])),
-    ...c.apps.map((a) => [`apps/${a.file}`, "jpg"]),
-    ["apps/muzik-settings", "jpg"],
-    ["shots/update-sheet-available", "png"],
-  ];
-  for (const [f, ext] of files) for (const t of ["light", "dark"]) assert.ok(existsSync(new URL(`../public/${f}-${t}.${ext}`, import.meta.url)), `${f}-${t}.${ext}`);
+test("every component has a demo, and every demo has colors", () => {
+  const demos = read("./demos.tsx").match(/const DEMOS.* = {([^}]*)}/)![1];
+  assert.deepEqual([...demos.matchAll(/(\w+):/g)].map((m) => m[1]).sort(), [...c.entries.map((e) => e.id), "update"].sort());
+  const styles = read("./demos.css");
+  const themes = read("./demo-themes.css");
+  const used = new Set([...styles.matchAll(/--(?:md-sys-color|shape)-[a-z-]+/g)].map((m) => m[0]));
+  for (const name of used) assert.ok(themes.includes(`${name}:`), name);
+  for (const { repo } of c.apps) assert.ok(themes.includes(`.t-${repo} {`), repo);
 });
 
 const PAIRS = [

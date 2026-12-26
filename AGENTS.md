@@ -38,17 +38,20 @@ uv run tools/gen_color_schemes.py "#3D5A98" theme/src/test/kotlin/app/kit/theme/
 ```sh
 cd site
 npm ci
-npm test                                 # component names and parameters against */api.txt, images, contrast
+npm test                                 # component names and parameters against */api.txt, demos, contrast
 PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 ```
 
 - `app/content.ts` has all texts and code samples. When a public API or a component changes, update it.
-- `scripts/assets.mjs` runs before the tests and the build. It copies the light and dark images from `ui/` and `update/` and makes `logo.svg` from `assets/icons/kit.svg`. The version comes from `VERSION_NAME`.
-- `public/apps/`: HTML mockups of muzik, light-sky and itivio in the design of kit 0.4.0, 564 x 1222 px JPEG. The apps still use kit 0.2.0. When an app updates, replace its mockups with screenshots from its tests.
+- The components on the page are interactive HTML copies, not images. `app/kit.tsx` has the components, `app/demos.tsx` has one demo for each entry of `content.ts` and the app phones, and `app/demos.css` has the styles. When the look or behavior of a component changes, change its copy too.
+- `app/demo-themes.css`: the light and dark schemes of the test brand, muzik, light-sky and itivio with `light-dark()`, and the `MaterialShapes` as polygons. Set `color-scheme` only in CSS classes, because the build rewrites `light-dark()` and ignores inline styles.
+- `app/demo-data.ts`: icons and license lists copied from the apps.
+- `scripts/assets.mjs` runs before the tests and the build. It makes `logo.svg` from `assets/icons/kit.svg`. The version comes from `VERSION_NAME`.
+- The app phones show muzik, light-sky and itivio in the design of kit 0.4.0. The apps still use kit 0.2.0. `public/apps/muzik-settings-light.jpg` is a mockup for the social image.
 - `app/fonts/`: Allo with `ROND` 50, Latin only, made with fontTools from `allo_variable.ttf`. Keep `OFL.txt` with it.
 - `app/highlight.ts`: colors the Kotlin and shell samples at build time.
 - `app/tokens.css`: the light and dark schemes of the test brand, seed `#3D5A98`.
-- `.github/workflows/pages.yml` tests and builds on pull requests, and deploys on a push to `main` that changes the site, the images, the API files or the version.
+- `.github/workflows/pages.yml` tests and builds on pull requests, and deploys on a push to `main` that changes the site, the API files or the version.
 
 ## Rules
 

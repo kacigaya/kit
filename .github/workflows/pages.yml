@@ -8,7 +8,6 @@ on:
       - gradle.properties
       - assets/icons/kit.svg
       - '*/api.txt'
-      - '*/src/test/screenshots/**'
       - .github/workflows/pages.yml
   pull_request:
     paths: *paths
