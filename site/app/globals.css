@@ -618,6 +618,12 @@ h3 {
   margin-inline: auto;
 }
 
+.stage .menu img {
+  aspect-ratio: 824 / 560;
+  object-fit: cover;
+  object-position: bottom;
+}
+
 .stage.tall {
   padding-bottom: 0;
   overflow: hidden;

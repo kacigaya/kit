@@ -1,4 +1,4 @@
-export type Shot = { file: string; alt: string; tall?: boolean };
+export type Shot = { file: string; alt: string; tall?: boolean; menu?: boolean };
 export type Entry = { id: string; title: string; names: string[]; text: string; notes?: string[]; code: string; shots: Shot[] };
 
 export const site = {
@@ -175,7 +175,7 @@ export const entries: Entry[] = [
         ),
     ),
 )`,
-    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
+    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "An open menu with three sort orders, Recently added checked, and a separate Downloaded first item", menu: true }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
   },
   {
     id: "dialogs",
@@ -207,7 +207,7 @@ NameDialog(
     initial = playlist.name,
     limit = NameLimit(100, "Use 100 characters or fewer"),
 )`,
-    shots: [{ file: "action-sheet", alt: "A bottom sheet with two large buttons, a disabled Download row, Rename, and Delete in red", tall: true }, { file: "confirm-dialog", alt: "A dialog that asks to delete a playlist", tall: true }, { file: "name-dialog", alt: "A dialog with a rounded name field and a character counter", tall: true }],
+    shots: [{ file: "action-sheet", alt: "A bottom sheet with two large buttons, a disabled Download row, Rename, and Delete in red", tall: true }, { file: "confirm-dialog", alt: "A dialog that asks to delete a playlist", tall: true }, { file: "name-dialog", alt: "A dialog with a rounded name field and a character counter", tall: true }, { file: "name-dialog-error", alt: "The same dialog in red, with a name over the limit and the Save button disabled", tall: true }],
   },
   {
     id: "navigation",
@@ -339,6 +339,7 @@ NavDisplay(
       { file: "status-message", alt: "A No connection message with a Retry button" },
       { file: "banner", alt: "An offline banner above an error banner with a Try again button" },
       { file: "refresh-box", alt: "A list with a round loading indicator at its top" },
+      { file: "refresh-button", alt: "Two refresh buttons, one ready and one dimmed while the list refreshes" },
     ],
   },
 ];

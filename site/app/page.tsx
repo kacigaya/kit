@@ -23,9 +23,9 @@ function pngSize(file: string) {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
 
-function Picture({ light, dark, alt, width, height, lazy }: { light: string; dark: string; alt: string; width: number; height: number; lazy?: boolean }) {
+function Picture({ light, dark, alt, width, height, lazy, className }: { light: string; dark: string; alt: string; width: number; height: number; lazy?: boolean; className?: string }) {
   return (
-    <picture>
+    <picture className={className}>
       <source media="(prefers-color-scheme: dark)" srcSet={`${base}/${dark}`} />
       <img src={`${base}/${light}`} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} />
     </picture>
@@ -254,7 +254,7 @@ export default function Home() {
                 {e.notes && <Notes items={e.notes} />}
                 <div className={e.shots.some((s) => s.tall) ? "stage tall" : "stage"}>
                   {e.shots.map((s) => (
-                    <Picture key={s.file} light={`shots/${s.file}-light.png`} dark={`shots/${s.file}-dark.png`} alt={s.alt} {...pngSize(`${s.file}-light.png`)} lazy />
+                    <Picture key={s.file} light={`shots/${s.file}-light.png`} dark={`shots/${s.file}-dark.png`} alt={s.alt} {...pngSize(`${s.file}-light.png`)} lazy className={s.menu ? "menu" : undefined} />
                   ))}
                 </div>
                 <Code code={e.code} label={e.title} />
