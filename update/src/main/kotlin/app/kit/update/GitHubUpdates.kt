@@ -5,10 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.os.Build
 import androidx.core.content.FileProvider
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -20,6 +16,10 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 
 /**
  * Where an app publishes its releases: `github.com/<owner>/<repo>` with tags `v<version>`, each with
@@ -75,7 +75,7 @@ internal fun newestUpdate(releasesJson: String, current: String, source: UpdateS
             val version = tag.removePrefix("v")
             val apk = asset(source.apkName(version)) ?: return@mapNotNull null
             val sums = asset(source.sumsName) ?: return@mapNotNull null
-            val notes = release.optString("body").lines().filterNot { it.startsWith("Requires Android") }.joinToString("\n").trim()
+            val notes = (if (release.isNull("body")) "" else release.optString("body")).lines().filterNot { it.startsWith("Requires Android") }.joinToString("\n").trim()
             key to AppUpdate(version, notes.take(4_000), apk, sums)
         }
         .maxWithOrNull(compareBy(keyOrder) { it.first })?.second
@@ -166,7 +166,7 @@ internal class GitHubUpdates(context: Context, private val source: UpdateSource,
             requireNotNull(versionKey(previous.version)),
         ) > 0
 
-    suspend fun download(update: AppUpdate, progress: suspend (Float) -> Unit): File {
+    suspend fun download(update: AppUpdate, progress: suspend (UpdateState.Downloading) -> Unit): File {
         var pending: File? = null
         try {
             return withContext(Dispatchers.IO) {
@@ -190,7 +190,7 @@ internal class GitHubUpdates(context: Context, private val source: UpdateSource,
                     response.body.use { input ->
                         target.outputStream().use { output ->
                             val buffer = ByteArray(64 * 1024)
-                            var shown = -1
+                            var shown: Int? = null
                             while (true) {
                                 ensureActive()
                                 val count = input.read(buffer)
@@ -200,16 +200,17 @@ internal class GitHubUpdates(context: Context, private val source: UpdateSource,
                                 if (read > MAX_APK_BYTES) throw IOException("The update is too large.")
                                 digest.update(buffer, 0, count)
                                 output.write(buffer, 0, count)
-                                val percent = if (total > 0) (read * 100 / total).toInt().coerceAtMost(100) else 0
+                                val percent = if (total > 0) (read * 100 / total).toInt().coerceAtMost(100) else -1
                                 if (percent != shown) {
                                     shown = percent
-                                    progress(percent / 100f)
+                                    progress(UpdateState.Downloading(update, if (percent < 0) null else percent / 100f))
                                 }
                             }
                         }
                     }
                     target
                 }
+                progress(UpdateState.Downloading(update, null, verifying = true))
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 if (actual != expected) throw IOException("The downloaded update did not pass its checks.")
                 val info = context.packageManager.getPackageArchiveInfo(file.path, 0)

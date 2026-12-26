@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +53,8 @@ internal val StatusIconSize = 32.dp
  * It centers in that height and scrolls when its content is taller. With [iconShape],
  * the icon sits on a tile of that shape; [animateIcon] scales it in and turns the tile slowly,
  * unless system animations are off. While [actionLoading], the button shows a loading indicator beside
- * [actionLabel] and ignores taps, so the page does not change until the result is there.
+ * [actionLabel] and ignores taps, so the page does not change until the result is there. [secondaryLabel] and
+ * [onSecondary] add a text button below, for another way on, such as a photo from the library without the camera.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,6 +68,8 @@ fun StatusMessage(
     iconShape: Shape? = null,
     animateIcon: Boolean = false,
     actionLoading: Boolean = false,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val scroll = rememberScrollState()
@@ -132,13 +137,22 @@ fun StatusMessage(
                         textAlign = TextAlign.Center,
                     )
                 }
-                if (actionLabel != null && onAction != null) {
-                    FilledTonalButton(
-                        onClick = { if (!actionLoading) onAction() },
-                        modifier = if (actionLoading) Modifier.semantics { disabled() } else Modifier,
-                    ) {
-                        if (actionLoading) LoadingIndicator(Modifier.padding(end = Space.S8).size(24.dp), LocalContentColor.current)
-                        Text(actionLabel)
+                val action = actionLabel != null && onAction != null
+                val secondary = secondaryLabel != null && onSecondary != null
+                if (action || secondary) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (action) {
+                            FilledTonalButton(
+                                onClick = { if (!actionLoading) onAction() },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = if (actionLoading) Modifier.semantics { disabled() } else Modifier,
+                                contentPadding = ButtonDefaults.ContentPadding,
+                            ) {
+                                if (actionLoading) LoadingIndicator(Modifier.padding(end = Space.S8).size(24.dp), LocalContentColor.current)
+                                Text(actionLabel)
+                            }
+                        }
+                        if (secondary) TextButton(onSecondary, ButtonDefaults.shapes()) { Text(secondaryLabel) }
                     }
                 }
             }

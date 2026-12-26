@@ -60,6 +60,8 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -217,6 +219,65 @@ class ScreenshotTest(private val variant: String) {
             SettingsRow("Storage", summary = "12 MB", index = 1, count = 3)
             SettingsRow("Offline mode", summary = "Watch without a connection", icon = rememberVectorPainter(Dot), index = 2, count = 3, enabled = false, plainIcon = false, checked = true, onCheckedChange = {})
         }
+    }
+
+    @Test
+    fun searchField() = capture("search-field") {
+        val dot = rememberVectorPainter(Dot)
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            SearchField("", {}, "Search playlists", dot, "Clear search", dot)
+            SearchField("Night", {}, "Search playlists", dot, "Clear search", dot)
+        }
+    }
+
+    @Test
+    fun splitButton() = capture("split-button") {
+        val dot = rememberVectorPainter(Dot)
+        val menu = AboutMenu("More ways to send", dot, listOf(AboutMenuItem("Schedule send", dot) {}))
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            SplitButton("Send now", {}, menu, icon = dot)
+            SplitButton("Send now", {}, menu, tonal = true)
+            SplitButton("Send now", {}, menu, icon = dot, enabled = false)
+        }
+    }
+
+    @Test
+    fun selectionToolbar() = capture("selection-toolbar") {
+        val dot = rememberVectorPainter(Dot)
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            SelectionToolbar(List(4) { SheetAction("Action $it", dot, enabled = it != 2) {} })
+            SelectionToolbar(List(9) { SheetAction("Action $it", dot) {} })
+        }
+    }
+
+    @Composable
+    private fun navigationPage() {
+        val dot = rememberVectorPainter(Dot)
+        val tabs = listOf("Library", "Favorites", "Settings").map { Triple(it, it, @Composable { Icon(dot, null, Modifier.size(24.dp)) }) }
+        AdaptiveNavigation(tabs, "Library", {}) { SettingsGroup(Modifier.padding(16.dp)) { SettingsRow("Night drive", summary = "42 songs") } }
+    }
+
+    @Test
+    fun adaptiveNavigationBar() = capture("adaptive-navigation-bar", screen = true) { navigationPage() }
+
+    @Test
+    @Config(qualifiers = "w700dp-h500dp")
+    fun adaptiveNavigationRail() = capture("adaptive-navigation-rail", screen = true) { navigationPage() }
+
+    @Test
+    fun dateDialog() = captureWindows("date-dialog") {
+        DateDialog(LocalDate.of(2024, 2, 14), {}, {}, "OK", "Cancel", selectable = { it >= LocalDate.of(2024, 2, 10) })
+    }
+
+    @Test
+    fun timeDialog() = captureWindows("time-dialog") { TimeDialog(LocalTime.of(9, 30), {}, {}, "Choose time", "OK", "Cancel") }
+
+    @Test
+    fun statusMessageSecondary() = capture("status-message-secondary") {
+        StatusMessage(
+            "Camera access is off", icon = rememberVectorPainter(Dot), body = "Allow camera access, or pick an image from your library.",
+            actionLabel = "Allow access", onAction = {}, secondaryLabel = "Choose from library", onSecondary = {},
+        )
     }
 
     @Test

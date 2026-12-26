@@ -91,7 +91,7 @@ class UpdateControllerTest {
     @Test
     fun reportsAFailedDownloadAndClearsTheOfferOnDismiss() {
         controller.latestUpdate = { update }
-        controller.downloadUpdate = { _, progress -> progress(0.5f); throw IOException() }
+        controller.downloadUpdate = { _, progress -> progress(UpdateState.Downloading(update, 0.5f)); throw IOException() }
         controller.check(now = start)
         controller.install()
         assertEquals(UpdateState.Failed(update), controller.state.value)
@@ -141,7 +141,7 @@ class UpdateControllerTest {
         val file = File.createTempFile("kit", ".apk")
         val download = CompletableDeferred<File>()
         controller.latestUpdate = { update }
-        controller.downloadUpdate = { _, progress -> progress(0.5f); download.await() }
+        controller.downloadUpdate = { _, progress -> progress(UpdateState.Downloading(update, 0.5f)); download.await() }
         controller.installUpdate = { installs.add(it) }
         controller.show()
         assertFalse(controller.visible.value)
@@ -212,5 +212,38 @@ class UpdateControllerTest {
         assertEquals(listOf(first, second), installs)
         controller.dismiss()
         assertFalse(second.exists())
+    }
+
+    @Test
+    fun aLaterLaunchOffersTheReleaseAgainWithinTheInterval() {
+        var checks = 0
+        fun launch() = UpdateController(
+            ApplicationProvider.getApplicationContext<Context>(), CoroutineScope(Dispatchers.Main.immediate), source, "0.6.0",
+        ).also { it.latestUpdate = { checks++; update } }
+        launch().check(now = start)
+        val next = launch()
+        next.check(now = start + 1_000)
+        assertEquals(UpdateState.Available(update), next.state.value)
+        assertTrue(next.visible.value)
+        next.dismiss()
+        next.check(now = start + 2_000)
+        assertEquals(UpdateState.None, next.state.value)
+        assertEquals(2, checks)
+        val updated = launch()
+        updated.latestUpdate = { checks++; null }
+        updated.check(now = start + 3_000)
+        launch().check(now = start + 4_000)
+        assertEquals(3, checks)
+    }
+
+    @Test
+    fun aNewDownloadHasNoProgressUntilTheSizeIsKnown() {
+        val download = CompletableDeferred<File>()
+        controller.latestUpdate = { update }
+        controller.downloadUpdate = { _, _ -> download.await() }
+        controller.check(now = start)
+        controller.install()
+        assertEquals(UpdateState.Downloading(update, null), controller.state.value)
+        controller.cancel()
     }
 }

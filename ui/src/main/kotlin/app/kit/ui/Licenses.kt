@@ -16,25 +16,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,19 +40,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.kit.theme.Space
@@ -127,7 +116,12 @@ fun LicensesScreen(
     val matches = remember(groups, query) { groups.matching(query) }
     val shownSubtitle = if (search == null || query.isBlank()) subtitle else search.results(matches.sumOf { it.entries.size })
     KitScreen(title, backIcon, backLabel, onBack, modifier, shownSubtitle, contentPadding) {
-        if (search != null) item(key = "license-search") { LicenseSearchField(search, query, sharesIcon = matches.isEmpty()) { query = it } }
+        if (search != null) item(key = "license-search") {
+            SearchField(
+                query, { query = it }, search.label, search.icon, search.clearLabel, search.clearIcon,
+                iconDrawnAt = if (matches.isEmpty()) StatusIconSize else SearchIconSize,
+            )
+        }
         if (search != null && matches.isEmpty()) {
             item(key = "license-empty") {
                 StatusMessage(
@@ -170,39 +164,6 @@ fun LicensesScreen(
             }
         }
     }
-}
-
-/**
- * A vector painter caches one image, so two sizes on screen can overwrite each other. With [sharesIcon],
- * the icon is drawn at the size of the empty state and scaled down.
- */
-@Composable
-private fun LicenseSearchField(search: LicenseSearch, query: String, sharesIcon: Boolean, onQueryChange: (String) -> Unit) {
-    val focus = LocalFocusManager.current
-    val container = MaterialTheme.colorScheme.surfaceContainerHigh
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = search.label },
-        placeholder = { Text(search.label) },
-        leadingIcon = {
-            val size = Modifier.size(24.dp)
-            Icon(search.icon, contentDescription = null, if (sharesIcon) size.requiredSize(StatusIconSize).scale(24.dp / StatusIconSize) else size)
-        },
-        trailingIcon = if (query.isEmpty()) null else {
-            { IconButton(onClick = { onQueryChange("") }) { Icon(search.clearIcon, search.clearLabel, Modifier.size(24.dp)) } }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-        singleLine = true,
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = container,
-            unfocusedContainerColor = container,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
 }
 
 @Composable
@@ -256,7 +217,7 @@ private fun LicenseRow(group: LicenseGroup, entry: LicenseEntry, index: Int, cou
 @Composable
 private fun LicenseButton(label: String, onClick: () -> Unit) {
     val height = ButtonDefaults.ExtraSmallContainerHeight
-    FilledTonalButton(onClick, Modifier.heightIn(height), contentPadding = ButtonDefaults.contentPaddingFor(height)) {
+    FilledTonalButton(onClick, ButtonDefaults.shapesFor(height), Modifier.heightIn(height), contentPadding = ButtonDefaults.contentPaddingFor(height)) {
         Text(label, style = ButtonDefaults.textStyleFor(height))
     }
 }
