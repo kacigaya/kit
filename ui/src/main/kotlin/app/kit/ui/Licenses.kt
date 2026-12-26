@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalFocusManager
@@ -125,7 +127,7 @@ fun LicensesScreen(
     val matches = remember(groups, query) { groups.matching(query) }
     val shownSubtitle = if (search == null || query.isBlank()) subtitle else search.results(matches.sumOf { it.entries.size })
     KitScreen(title, backIcon, backLabel, onBack, modifier, shownSubtitle, contentPadding) {
-        if (search != null) item(key = "license-search") { LicenseSearchField(search, query) { query = it } }
+        if (search != null) item(key = "license-search") { LicenseSearchField(search, query, sharesIcon = matches.isEmpty()) { query = it } }
         if (search != null && matches.isEmpty()) {
             item(key = "license-empty") {
                 StatusMessage(
@@ -170,8 +172,12 @@ fun LicensesScreen(
     }
 }
 
+/**
+ * A vector painter caches one image, so two sizes on screen can overwrite each other. With [sharesIcon],
+ * the icon is drawn at the size of the empty state and scaled down.
+ */
 @Composable
-private fun LicenseSearchField(search: LicenseSearch, query: String, onQueryChange: (String) -> Unit) {
+private fun LicenseSearchField(search: LicenseSearch, query: String, sharesIcon: Boolean, onQueryChange: (String) -> Unit) {
     val focus = LocalFocusManager.current
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
     TextField(
@@ -179,7 +185,10 @@ private fun LicenseSearchField(search: LicenseSearch, query: String, onQueryChan
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = search.label },
         placeholder = { Text(search.label) },
-        leadingIcon = { Icon(search.icon, contentDescription = null, Modifier.size(24.dp)) },
+        leadingIcon = {
+            val size = Modifier.size(24.dp)
+            Icon(search.icon, contentDescription = null, if (sharesIcon) size.requiredSize(StatusIconSize).scale(24.dp / StatusIconSize) else size)
+        },
         trailingIcon = if (query.isEmpty()) null else {
             { IconButton(onClick = { onQueryChange("") }) { Icon(search.clearIcon, search.clearLabel, Modifier.size(24.dp)) } }
         },
