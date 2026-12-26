@@ -212,7 +212,7 @@ class ExpressiveTest {
         compose.waitForIdle()
         field.assert(hasStateDescription("40"))
         assertEquals(true, reported.max() > 41)
-        assertEquals(40, reported.last())
+        assertEquals(false, 40 in reported)
     }
 
     @Test
@@ -235,6 +235,25 @@ class ExpressiveTest {
         compose.waitForIdle()
         assertEquals(listOf(7), reported)
         compose.onNodeWithContentDescription("Minutes").assert(hasStateDescription("7"))
+    }
+
+    @Test
+    fun numberFieldKeepsAChoiceThatTheAppStoresLate() {
+        val value = mutableIntStateOf(30)
+        val reported = mutableListOf<Int>()
+        numberField({ value.intValue }) { reported += it }
+        val field = compose.onNodeWithContentDescription("Minutes")
+        field.performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        val picked = reported.last()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        field.assert(hasStateDescription("30"))
+        assertEquals(picked, reported.last())
+        compose.runOnIdle { value.intValue = picked }
+        compose.waitForIdle()
+        field.assert(hasStateDescription("$picked"))
+        assertEquals(picked, reported.last())
     }
 
     @Test

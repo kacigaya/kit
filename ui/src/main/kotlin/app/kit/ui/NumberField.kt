@@ -80,7 +80,7 @@ internal fun numberIn(text: CharSequence, range: IntRange): Int? = text.toString
 /**
  * A row to pick a number from [range] with a scroll field, [index] of [count] in its group. The button with
  * [typeIcon] switches to the keyboard, and [errorText] shows while the typed number is not in [range].
- * [onValueChange] gets each number that passes the center, and never one outside [range]. If the app keeps another
+ * [onValueChange] gets each number that the user moves past the center, and never one outside [range]. If the app keeps another
  * [value], the field goes back to it after half a second. [range] holds zero or
  * positive numbers of up to four digits. The field grows with the system text size. When [label] does not fit beside
  * it on one line, the field moves below.
@@ -165,16 +165,22 @@ private fun ScrolledNumber(label: String, value: Int, onValueChange: (Int) -> Un
     val change by rememberUpdatedState(onValueChange)
     val wanted = value.coerceIn(range) - range.first
     val sent = remember { mutableSetOf<Int>() }
+    var returningTo by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(state) {
         snapshotFlow { state.selectedOption }.drop(1).collect {
-            sent += range.first + it
-            change(range.first + it)
+            val picked = it != returningTo
+            returningTo = null
+            if (picked) {
+                sent += range.first + it
+                change(range.first + it)
+            }
         }
     }
     LaunchedEffect(state.selectedOption, wanted) {
         while (state.selectedOption != wanted) {
             delay(RejectedAfterMillis)
             sent.clear()
+            returningTo = wanted
             launch { state.scrollToOption(wanted) }.join()
         }
     }
@@ -183,6 +189,7 @@ private fun ScrolledNumber(label: String, value: Int, onValueChange: (Int) -> Un
             range.first + state.selectedOption -> sent.clear()
             !in sent -> {
                 sent.clear()
+                returningTo = wanted
                 state.scrollToOption(wanted)
             }
         }
@@ -219,7 +226,6 @@ private fun TypedNumber(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(text, range) {
-        report(numberIn(text.text, range) == null)
         report(numberIn(text.text, range) == null)
         snapshotFlow { text.text.toString() }.drop(1).collect {
             val number = numberIn(it, range)
