@@ -125,6 +125,91 @@ export const entries: Entry[] = [
     shots: [{ file: "choice-buttons", alt: "Three connected buttons, Walk, Bike and Car, with Bike selected" }],
   },
   {
+    id: "inputs",
+    title: "Radio, slider and number rows",
+    names: ["RadioRow", "SliderRow", "NumberField", "ProgressRow"],
+    text: "Rows for the other kinds of settings: a radio list, a slider with an icon in its track, a number that you scroll or type, and the progress of a download.",
+    notes: ["Put radio rows in `SettingsGroup(Modifier.selectableGroup())`.", "`NumberField` reports only numbers in its range."],
+    code: `SettingsGroup(title = "Playback") {
+    SliderRow(
+        title = "Crossfade",
+        value = crossfade,
+        onValueChange = { crossfade = it },
+        valueText = "${crossfade.toInt()} s",
+        valueRange = 0f..12f,
+        steps = 11,
+        icon = fadeIcon,
+        index = 0,
+        count = 2,
+    )
+    NumberField(
+        label = "Minutes",
+        value = minutes,
+        onValueChange = { minutes = it },
+        range = 1..90,
+        typeIcon = editIcon,
+        typeLabel = "Type the minutes",
+        errorText = "Enter 1 to 90",
+        index = 1,
+        count = 2,
+    )
+}`,
+    shots: [{ file: "radio-rows", alt: "Three radio rows, with the selected row in a round shape and one row disabled" }, { file: "slider-row", alt: "Three sliders with thick tracks and an icon inside, one of them disabled" }, { file: "number-field", alt: "A switch row above a scroll field that shows 30 between 29 and 31" }, { file: "progress-row", alt: "A row with a wavy progress bar above a finished row" }],
+  },
+  {
+    id: "filters",
+    title: "Filters and menus",
+    names: ["FilterChips", "ChoiceMenu", "MenuChoice", "AddMenu", "AddAction"],
+    text: "Chips for filters that combine, a menu for a sort order, and a floating button that opens a few ways to add something.",
+    notes: ["A tap on a menu item closes the menu, unless the item has `combines = true`."],
+    code: `ChoiceMenu(
+    expanded = sorting,
+    onDismiss = { sorting = false },
+    groups = listOf(
+        listOf(
+            MenuChoice("Name", selected = sort == Name) { sort = Name },
+            MenuChoice("Most songs", selected = sort == Songs) { sort = Songs },
+        ),
+        listOf(
+            MenuChoice("Downloaded first", first, combines = true) { first = !first },
+        ),
+    ),
+)`,
+    shots: [{ file: "filter-chips", alt: "Three filter chips, with the first one selected" }, { file: "choice-menu", alt: "A menu with three sort orders and, after a gap, a Downloaded first option", tall: true }, { file: "add-menu", alt: "An open floating button with two actions above it" }],
+  },
+  {
+    id: "dialogs",
+    title: "Sheets and dialogs",
+    names: ["ActionSheet", "SheetAction", "ConfirmDialog", "NameDialog", "NameLimit"],
+    text: "The actions for one item in a bottom sheet, a question before a delete, and a field for a name. The sheet closes before it runs an action, so the action can open a dialog.",
+    notes: ["`NameDialog` removes outer spaces and refuses a blank name."],
+    code: `ActionSheet(
+    title = playlist.name,
+    summary = "42 songs",
+    icon = playlistIcon,
+    primary = listOf(SheetAction("Play next", playIcon) { play(playlist) }),
+    actions = listOf(
+        SheetAction("Rename", editIcon) { renaming = playlist },
+        SheetAction("Delete", deleteIcon, destructive = true) { deleting = playlist },
+    ),
+    onDismiss = { selected = null },
+)
+
+NameDialog(
+    title = "Rename playlist",
+    label = "Name",
+    confirmLabel = "Save",
+    cancelLabel = "Cancel",
+    clearIcon = clearIcon,
+    clearLabel = "Clear",
+    onConfirm = rename,
+    onDismiss = { renaming = null },
+    initial = playlist.name,
+    limit = NameLimit(100, "Use 100 characters or fewer"),
+)`,
+    shots: [{ file: "action-sheet", alt: "A bottom sheet with two large buttons, a disabled Download row, Rename, and Delete in red", tall: true }, { file: "confirm-dialog", alt: "A dialog that asks to delete a playlist", tall: true }, { file: "name-dialog", alt: "A dialog with a rounded name field and a character counter", tall: true }],
+  },
+  {
     id: "navigation",
     title: "Floating navigation bar",
     names: ["FloatingNavBar"],
@@ -239,9 +324,9 @@ NavDisplay(
   {
     id: "status",
     title: "Empty and error states",
-    names: ["StatusMessage"],
+    names: ["StatusMessage", "Banner", "RefreshBox"],
     text: "A title, an explanation and one action, for empty, error and offline screens. It scrolls when the text does not fit.",
-    notes: ["While `actionLoading` is true, the button shows a loading indicator."],
+    notes: ["While `actionLoading` is true, the button shows a loading indicator.", "If the page still has content, show a `Banner` above it instead.", "`RefreshBox` adds pull-to-refresh with the same loading indicator."],
     code: `StatusMessage(
     title = "No connection",
     modifier = Modifier.fillMaxSize(),
@@ -250,7 +335,11 @@ NavDisplay(
     actionLabel = "Retry",
     onAction = retry,
 )`,
-    shots: [{ file: "status-message", alt: "A No connection message with a Retry button" }],
+    shots: [
+      { file: "status-message", alt: "A No connection message with a Retry button" },
+      { file: "banner", alt: "An offline banner above an error banner with a Try again button" },
+      { file: "refresh-box", alt: "A list with a round loading indicator at its top" },
+    ],
   },
 ];
 

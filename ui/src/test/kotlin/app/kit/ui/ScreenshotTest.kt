@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -50,10 +53,12 @@ import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -78,6 +83,13 @@ class ScreenshotTest(private val variant: String) {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val options = RoborazziOptions(
+        compareOptions = RoborazziOptions.CompareOptions(
+            outputDirectoryPath = "build/outputs/roborazzi",
+            imageComparator = SimpleImageComparator(maxDistance = 0.02f),
+        ),
+    )
+
     private fun capture(name: String, screen: Boolean = false, before: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.setContent {
             KitTheme(TestBrand, if (variant == "dark") ThemeMode.Dark else ThemeMode.Light, dynamicColor = false) {
@@ -93,15 +105,18 @@ class ScreenshotTest(private val variant: String) {
         }
         before()
         val node = if (screen) compose.onRoot() else compose.onNodeWithTag("shot")
-        node.captureRoboImage(
-            "src/test/screenshots/$name-$variant.png",
-            roborazziOptions = RoborazziOptions(
-                compareOptions = RoborazziOptions.CompareOptions(
-                    outputDirectoryPath = "build/outputs/roborazzi",
-                    imageComparator = SimpleImageComparator(maxDistance = 0.02f),
-                ),
-            ),
-        )
+        node.captureRoboImage("src/test/screenshots/$name-$variant.png", roborazziOptions = options)
+    }
+
+    private fun captureWindows(name: String, content: @Composable () -> Unit) {
+        if (variant == "font200") RuntimeEnvironment.setFontScale(2f)
+        compose.setContent {
+            KitTheme(TestBrand, if (variant == "dark") ThemeMode.Dark else ThemeMode.Light, dynamicColor = false) {
+                Surface(Modifier.fillMaxSize()) { content() }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/$name-$variant.png", options)
     }
 
     @Test
@@ -310,5 +325,119 @@ class ScreenshotTest(private val variant: String) {
             backLabel = "Back",
             onBack = {},
         )
+    }
+
+    @Test
+    fun actionSheet() = captureWindows("action-sheet") {
+        val dot = rememberVectorPainter(Dot)
+        ActionSheet(
+            title = "Night drive",
+            summary = "42 songs",
+            icon = dot,
+            primary = listOf(SheetAction("Play next", dot) {}, SheetAction("Queue", dot) {}),
+            actions = listOf(
+                SheetAction("Download", dot, summary = "Not available offline", enabled = false) {},
+                SheetAction("Rename", dot) {},
+                SheetAction("Delete", dot, destructive = true) {},
+            ),
+            onDismiss = {},
+        )
+    }
+
+    @Test
+    fun confirmDialog() = captureWindows("confirm-dialog") {
+        ConfirmDialog("Delete playlist?", "This deletes \u201cNight drive\u201d. Its songs stay in your library.", "Delete", "Cancel", {}, {}, icon = rememberVectorPainter(Dot))
+    }
+
+    @Test
+    fun nameDialog() = captureWindows("name-dialog") {
+        val dot = rememberVectorPainter(Dot)
+        NameDialog("Rename playlist", "Name", "Save", "Cancel", dot, "Clear", {}, {}, initial = "Night drive", limit = NameLimit(100, "Use 100 characters or fewer"))
+    }
+
+    @Test
+    fun nameDialogError() = captureWindows("name-dialog-error") {
+        val dot = rememberVectorPainter(Dot)
+        NameDialog("Rename playlist", "Name", "Save", "Cancel", dot, "Clear", {}, {}, initial = "Night drive", limit = NameLimit(8, "Use 8 characters or fewer"))
+    }
+
+    @Test
+    fun banner() = capture("banner") {
+        val dot = rememberVectorPainter(Dot)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Banner("You are offline. Downloaded songs still play.", dot)
+            Banner("The server did not respond.", dot, title = "Playlists did not update", error = true, actionLabel = "Try again", onAction = {})
+        }
+    }
+
+    @Test
+    fun refreshBox() = capture("refresh-box") {
+        RefreshBox(refreshing = true, onRefresh = {}, modifier = Modifier.height(200.dp)) {
+            LazyColumn(Modifier.fillMaxSize()) { items(3) { SettingsRow("Playlist ${it + 1}", summary = "42 songs", index = it, count = 3, onClick = {}) } }
+        }
+    }
+
+    @Test
+    fun radioRows() = capture("radio-rows") {
+        SettingsGroup(Modifier.selectableGroup(), title = "Audio quality") {
+            RadioRow("Low", false, {}, summary = "64 kbps, uses the least data", index = 0, count = 3)
+            RadioRow("High", true, {}, summary = "256 kbps", index = 1, count = 3)
+            RadioRow("Lossless", false, {}, summary = "Not available on this device", index = 2, count = 3, enabled = false)
+        }
+    }
+
+    @Test
+    fun sliderRow() = capture("slider-row") {
+        val dot = rememberVectorPainter(Dot)
+        SettingsGroup(title = "Playback") {
+            SliderRow("Crossfade", 4f, {}, "4 s", valueRange = 0f..12f, steps = 11, icon = dot, index = 0, count = 3)
+            SliderRow("Fade out", 0f, {}, "Off", valueRange = 0f..12f, steps = 11, icon = dot, index = 1, count = 3)
+            SliderRow("Volume", 0.6f, {}, "60 %", icon = dot, index = 2, count = 3, enabled = false)
+        }
+    }
+
+    @Test
+    fun numberField() = capture("number-field") {
+        val dot = rememberVectorPainter(Dot)
+        SettingsGroup(title = "Sleep timer") {
+            SettingsRow("Stop the music", summary = "In 30 min", icon = dot, index = 0, count = 2, checked = true, onCheckedChange = {})
+            NumberField("Minutes", 30, {}, 1..90, dot, "Type the minutes", "Enter 1 to 90", index = 1, count = 2)
+        }
+    }
+
+    @Test
+    fun filterChips() = capture("filter-chips") {
+        FilterChips(listOf("Downloaded", "50 songs or more", "Shared"), setOf(0), {})
+    }
+
+    @Test
+    fun choiceMenu() = captureWindows("choice-menu") {
+        Box(Modifier.padding(16.dp)) {
+            ChoiceMenu(
+                expanded = true,
+                onDismiss = {},
+                groups = listOf(
+                    listOf(MenuChoice("Recently added", true) {}, MenuChoice("Name", false) {}, MenuChoice("Most songs", false) {}),
+                    listOf(MenuChoice("Downloaded first", false, combines = true) {}),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun addMenu() = capture("add-menu") {
+        val dot = rememberVectorPainter(Dot)
+        Box(Modifier.fillMaxWidth().height(280.dp)) {
+            AddMenu(true, {}, listOf(AddAction("New playlist", dot) {}, AddAction("Import from a link", dot) {}), dot, "Add", Modifier.align(Alignment.BottomEnd))
+        }
+    }
+
+    @Test
+    fun progressRow() = capture("progress-row") {
+        val dot = rememberVectorPainter(Dot)
+        SettingsGroup {
+            ProgressRow("Night drive", { 0.55f }, "Downloading", icon = dot, index = 0, count = 2)
+            SettingsRow("Focus", summary = "118 songs, downloaded", icon = dot, index = 1, count = 2)
+        }
     }
 }

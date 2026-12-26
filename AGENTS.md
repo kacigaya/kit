@@ -52,7 +52,8 @@ PAGES_BASE_PATH=/kit npm run build       # writes site/out/
 
 ## Rules
 
-- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow`, the license screens, the About app icon and version menu, and `UpdateSheet` come from mockups the owner approved.
+- Copy and merge from the apps. Do not invent new designs. Exception: `AboutDeveloperRow`, the license screens, the About app icon and version menu, `UpdateSheet`, `SliderRow`, `NumberField`, `ProgressRow`, `FilterChips`, `ChoiceMenu` and `AddMenu` come from mockups the owner approved.
+- Draw icons plain, with no tile or shape behind them. The owner asked for this. `StatusMessage`, `UpdateSheet` and `IconTile` are older.
 - Do not modify the apps from this repo.
 - Keep app and owner content (avatars, names, links) out of the modules. Apps pass it in.
 - The API check uses Metalava, because Kotlin 2.5.0 `abiValidation` does not work with the built-in Kotlin of AGP 9.5.3.

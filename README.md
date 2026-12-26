@@ -42,6 +42,18 @@ The screenshot tests use the sample brand (seed `#3D5A98`) with dynamic color of
 | `StatusMessage` | <img src="ui/src/test/screenshots/status-message-light.png" width="320" alt="StatusMessage, light theme"> | <img src="ui/src/test/screenshots/status-message-dark.png" width="320" alt="StatusMessage, dark theme"> |
 | `Skeleton`, `Bone` | <img src="ui/src/test/screenshots/skeleton-light.png" width="320" alt="Skeleton and Bone, light theme"> | <img src="ui/src/test/screenshots/skeleton-dark.png" width="320" alt="Skeleton and Bone, dark theme"> |
 | `AboutDeveloperRow` | <img src="ui/src/test/screenshots/about-developer-row-light.png" width="320" alt="AboutDeveloperRow, light theme"> | <img src="ui/src/test/screenshots/about-developer-row-dark.png" width="320" alt="AboutDeveloperRow, dark theme"> |
+| `ActionSheet` | <img src="ui/src/test/screenshots/action-sheet-light.png" width="320" alt="ActionSheet, light theme"> | <img src="ui/src/test/screenshots/action-sheet-dark.png" width="320" alt="ActionSheet, dark theme"> |
+| `ConfirmDialog` | <img src="ui/src/test/screenshots/confirm-dialog-light.png" width="320" alt="ConfirmDialog, light theme"> | <img src="ui/src/test/screenshots/confirm-dialog-dark.png" width="320" alt="ConfirmDialog, dark theme"> |
+| `NameDialog` | <img src="ui/src/test/screenshots/name-dialog-light.png" width="320" alt="NameDialog, light theme"> | <img src="ui/src/test/screenshots/name-dialog-dark.png" width="320" alt="NameDialog, dark theme"> |
+| `Banner` | <img src="ui/src/test/screenshots/banner-light.png" width="320" alt="Banner, light theme"> | <img src="ui/src/test/screenshots/banner-dark.png" width="320" alt="Banner, dark theme"> |
+| `RefreshBox` | <img src="ui/src/test/screenshots/refresh-box-light.png" width="320" alt="RefreshBox, light theme"> | <img src="ui/src/test/screenshots/refresh-box-dark.png" width="320" alt="RefreshBox, dark theme"> |
+| `RadioRow` | <img src="ui/src/test/screenshots/radio-rows-light.png" width="320" alt="RadioRow, light theme"> | <img src="ui/src/test/screenshots/radio-rows-dark.png" width="320" alt="RadioRow, dark theme"> |
+| `SliderRow` | <img src="ui/src/test/screenshots/slider-row-light.png" width="320" alt="SliderRow, light theme"> | <img src="ui/src/test/screenshots/slider-row-dark.png" width="320" alt="SliderRow, dark theme"> |
+| `NumberField` | <img src="ui/src/test/screenshots/number-field-light.png" width="320" alt="NumberField, light theme"> | <img src="ui/src/test/screenshots/number-field-dark.png" width="320" alt="NumberField, dark theme"> |
+| `ProgressRow` | <img src="ui/src/test/screenshots/progress-row-light.png" width="320" alt="ProgressRow, light theme"> | <img src="ui/src/test/screenshots/progress-row-dark.png" width="320" alt="ProgressRow, dark theme"> |
+| `FilterChips` | <img src="ui/src/test/screenshots/filter-chips-light.png" width="320" alt="FilterChips, light theme"> | <img src="ui/src/test/screenshots/filter-chips-dark.png" width="320" alt="FilterChips, dark theme"> |
+| `ChoiceMenu` | <img src="ui/src/test/screenshots/choice-menu-light.png" width="320" alt="ChoiceMenu, light theme"> | <img src="ui/src/test/screenshots/choice-menu-dark.png" width="320" alt="ChoiceMenu, dark theme"> |
+| `AddMenu` | <img src="ui/src/test/screenshots/add-menu-light.png" width="320" alt="AddMenu, light theme"> | <img src="ui/src/test/screenshots/add-menu-dark.png" width="320" alt="AddMenu, dark theme"> |
 
 </details>
 
@@ -148,6 +160,13 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | `SettingsGroup`, `SettingsRow`, `SectionTitle`, `IconTile` | velin, muzik, itivio |
 | `DynamicColorRow`, `LanguageRow` | light-sky, velin (dynamic color), itivio (language) |
 | `ChoiceButtons`, `Choice`, `ThemePicker` | itivio, velin |
+| `RadioRow` | velin |
+| `SliderRow`, `NumberField`, `ProgressRow` | new (approved mockup) |
+| `ActionSheet`, `SheetAction` | muzik |
+| `ConfirmDialog`, `NameDialog`, `NameLimit` | velin, muzik |
+| `Banner` | velin, itivio |
+| `RefreshBox` | light-sky, muzik, velin |
+| `FilterChips`, `ChoiceMenu`, `MenuChoice`, `AddMenu`, `AddAction` | new (approved mockup) |
 | `AboutScreen`, `AboutLinkRow`, `AboutDeveloperRow`, `AboutWhatsNewButton`, `AboutMenu`, `AboutMenuItem`, `ProjectLinks` | velin, itivio (`AboutDeveloperRow`, the app icon and the menu: new, approved mockups) |
 | `LicensesScreen`, `LicenseTextScreen`, `LicenseGroup`, `LicenseEntry`, `LicenseSearch`, `LicenseDetails` | new (approved mockup) |
 | `openLink` | velin, muzik, cirvue |
@@ -170,6 +189,16 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `DynamicColorRow` shows nothing before Android 12 and `LanguageRow` before Android 13. Count them in the group only when `dynamicColorAvailable` or `appLanguageAvailable` is true. The app stores the dynamic color value and passes it to `KitTheme`.
 - `LanguageRow` opens the Android language setting of the app. Its `summary` gets the language name and whether the user set it for the app. The app lists its locales with `generateLocaleConfig` or `android:localeConfig`. Pass `openIcon` to show that the row leaves the app.
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
+- `RadioRow` is for longer choices. Put the rows in `SettingsGroup(Modifier.selectableGroup())`.
+- `SliderRow` shows `valueText` beside the title and above the handle during a drag. The app writes it, such as "4 s" or "Off".
+- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap.
+- `ProgressRow` has the height of a `SettingsRow` with a summary. Swap the two when the work starts and ends.
+- `ActionSheet` closes before it runs an action, so the action can open `ConfirmDialog` or `NameDialog`. Its `primary` buttons stack from font scale 1.5.
+- `ConfirmDialog` and `NameDialog` stay open until the app removes them in `onConfirm` and `onDismiss`. `NameDialog` trims the text and refuses a blank one. With `limit = NameLimit(100, "...")`, it shows a counter and refuses longer text.
+- `Banner` is for a state that lasts, such as no connection. Wrap it in `AnimatedVisibility` to animate it.
+- `RefreshBox` needs a scrolling content. Also give the page a refresh button, because not everyone can pull.
+- `ChoiceMenu` closes after a tap. An item with `combines = true` turns on or off and keeps the menu open.
+- `AddMenu` closes on the back gesture and before it runs an action. It does not close on a tap outside, so the page stays usable.
 
 ### Update check (`:update`)
 
@@ -208,7 +237,7 @@ UpdateCheckRow(title, status, checking = lastCheck == LastCheck.Checking, ..., s
 
 - Components are stateless. They take content as slots and parameters.
 - `modifier: Modifier = Modifier` is the first optional parameter.
-- Icons are a `Painter` from the app, usually `painterResource(R.drawable.ic_name)`. Exception: the check and the cross in the switch of `SettingsRow`.
+- Icons are a `Painter` from the app, usually `painterResource(R.drawable.ic_name)`. Exception: the check and the cross in the switch of `SettingsRow`, and the check in `FilterChips` and `ChoiceMenu`.
 - kit has no string resources. Apps pass every text.
 - Small view state stays inside the component that shows it, such as the search text and the open rows of `LicensesScreen`.
 - kit has no DataStore, ViewModel or route types. Exception: `:update` keeps its check time in SharedPreferences and runs its work in the scope the app passes.
