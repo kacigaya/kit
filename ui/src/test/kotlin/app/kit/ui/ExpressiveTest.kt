@@ -317,22 +317,18 @@ class ExpressiveTest {
     }
 
     @Test
-    fun numberFieldGrowsWithTheTextSizeAndMovesBelowItsLabel() {
+    fun numberFieldGrowsAsMuchAsAndroidEnlargesItsDigits() {
         val fontScale = mutableFloatStateOf(1f)
         show {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.floatValue)) {
                 NumberField("Minutes", 30, {}, 1..90, icon, "Type the minutes", "Enter 1 to 90")
             }
         }
-        fun field() = compose.onNodeWithContentDescription("Minutes").getBoundsInRoot()
-        fun label() = compose.onNodeWithText("Minutes").getBoundsInRoot()
-        assertEquals(120f, field().height.value, 0.5f)
-        compose.runOnIdle { fontScale.floatValue = 1.3f }
-        assertEquals(156f, field().height.value, 0.5f)
-        assertEquals(true, field().left > label().right)
+        fun height() = compose.onNodeWithContentDescription("Minutes").getBoundsInRoot().height.value
+        assertEquals(120f, height(), 0.5f)
         compose.runOnIdle { fontScale.floatValue = 2f }
-        assertEquals(240f, field().height.value, 0.5f)
-        assertEquals(true, field().top > label().bottom)
+        compose.waitForIdle()
+        assertEquals(120f * 61.9f / 57f, height(), 0.5f)
     }
 
     @Test

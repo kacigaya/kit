@@ -114,7 +114,8 @@ fun ProgressRow(
 ) {
     val shapes = ListItemDefaults.segmentedShapes(index, count)
     val leading: (@Composable () -> Unit)? = icon?.let { { RowIcon(it) } }
-    val summaryHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() }
+    val summaryStyle = MaterialTheme.typography.bodyMedium
+    val summaryHeight = with(LocalDensity.current) { summaryStyle.fontSize.toDp() } * (summaryStyle.lineHeight.value / summaryStyle.fontSize.value)
     val bar: @Composable () -> Unit = {
         Box(Modifier.fillMaxWidth().heightIn(min = summaryHeight), contentAlignment = Alignment.Center) {
             LinearWavyProgressIndicator(progress, Modifier.fillMaxWidth().semantics { contentDescription = progressLabel })
