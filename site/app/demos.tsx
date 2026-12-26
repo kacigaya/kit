@@ -377,15 +377,16 @@ function PickersDemo() {
         </div>
       </Modal>
       <Modal open={open === "time"} kind="dialog" label="Choose time" onClose={close}>
-        <span className="k-sheet-title">Choose time</span>
+        <div className="k-clock-head">
+          <span className="k-dialog-title">Choose time</span>
+          <IconButton n="edit" label={typing ? "Scroll the time" : "Type the time"} pressed={typing} onClick={() => { if (valid) setTyping(!typing); }} />
+        </div>
         <div className="k-clock">
           {parts.map(([label, max], i) => typing
             ? <input key={label} className={clock[i] > max ? "k-number bad" : "k-number"} inputMode="numeric" aria-label={label} maxLength={2} defaultValue={two(clock[i])} onChange={(e) => change(i, /^\d+$/.test(e.target.value) ? Number(e.target.value) : -1)} />
             : <NumberScroll key={label} label={label} value={clock[i]} min={0} max={max} digits={2} onChange={(v) => change(i, v)} />)}
         </div>
         <div className="k-buttons">
-          <IconButton n="edit" label={typing ? "Scroll the time" : "Type the time"} pressed={typing} onClick={() => { if (valid) setTyping(!typing); }} />
-          <span />
           <Button kind="text" onClick={close}>Cancel</Button>
           <Button disabled={!valid} onClick={() => { setTime(clock); close(); }}>OK</Button>
         </div>

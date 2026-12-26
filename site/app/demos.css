@@ -1884,8 +1884,20 @@ input:focus-visible ~ .k-thumb .k-tip {
   gap: 8px;
 }
 
-.k-buttons > span {
-  flex: 1;
+.k-clock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.k-clock > :first-child {
+  order: -1;
+}
+
+.k-clock::before {
+  content: ":";
+  align-self: center;
+  font-size: 45px;
 }
 
 .k-wave.unknown > span:first-child {
