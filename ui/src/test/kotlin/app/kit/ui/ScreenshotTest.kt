@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -378,6 +377,15 @@ class ScreenshotTest(private val variant: String) {
     }
 
     @Test
+    fun refreshButton() = capture("refresh-button") {
+        val dot = rememberVectorPainter(Dot)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            RefreshButton(refreshing = false, onRefresh = {}, icon = dot, label = "Refresh")
+            RefreshButton(refreshing = true, onRefresh = {}, icon = dot, label = "Refresh")
+        }
+    }
+
+    @Test
     fun radioRows() = capture("radio-rows") {
         SettingsGroup(Modifier.selectableGroup(), title = "Audio quality") {
             RadioRow("Low", false, {}, summary = "64 kbps, uses the least data", index = 0, count = 3)
@@ -428,7 +436,7 @@ class ScreenshotTest(private val variant: String) {
     fun addMenu() = capture("add-menu") {
         val dot = rememberVectorPainter(Dot)
         Box(Modifier.fillMaxWidth().height(280.dp)) {
-            AddMenu(true, {}, listOf(AddAction("New playlist", dot) {}, AddAction("Import from a link", dot) {}), dot, "Add", Modifier.align(Alignment.BottomEnd))
+            AddMenu(true, {}, listOf(AddAction("New playlist", dot) {}, AddAction("Import from a link", dot) {}), dot, "Add")
         }
     }
 

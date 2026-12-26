@@ -164,7 +164,7 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 | `ActionSheet`, `SheetAction` | muzik |
 | `ConfirmDialog`, `NameDialog`, `NameLimit` | velin, muzik |
 | `Banner` | velin, itivio |
-| `RefreshBox` | light-sky, muzik, velin |
+| `RefreshBox`, `RefreshButton` | light-sky, muzik, velin (`RefreshButton`: new, approved mockup) |
 | `FilterChips`, `ChoiceMenu`, `MenuChoice`, `AddMenu`, `AddAction` | new (approved mockup) |
 | `AboutScreen`, `AboutLinkRow`, `AboutDeveloperRow`, `AboutWhatsNewButton`, `AboutMenu`, `AboutMenuItem`, `ProjectLinks` | velin, itivio (`AboutDeveloperRow`, the app icon and the menu: new, approved mockups) |
 | `LicensesScreen`, `LicenseTextScreen`, `LicenseGroup`, `LicenseEntry`, `LicenseSearch`, `LicenseDetails` | new (approved mockup) |
@@ -190,14 +190,14 @@ Allo 1.204 variable font (`wght` 100–900, `opsz` 9–32, `ROND` 0–100), bund
 - `ChoiceButtons` turns into a radio list from font scale 1.5.
 - `RadioRow` is for longer choices. Put the rows in `SettingsGroup(Modifier.selectableGroup())`.
 - `SliderRow` shows `valueText` beside the title and above the handle during a drag. The app writes it, such as "4 s" or "Off".
-- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap.
+- `NumberField` picks a number from 0 to 9999 with a scroll field that starts again after its last number. A button switches to the keyboard. `onValueChange` runs for each number that passes the center during a scroll, so save the value only when that is cheap. The digits follow the system text size, and a field that gets too wide moves below its label.
 - `ProgressRow` has the height of a `SettingsRow` with a summary. Swap the two when the work starts and ends.
 - `ActionSheet` closes before it runs an action, so the action can open `ConfirmDialog` or `NameDialog`. Its `primary` buttons stack from font scale 1.5.
 - `ConfirmDialog` and `NameDialog` stay open until the app removes them in `onConfirm` and `onDismiss`. `NameDialog` trims the text and refuses a blank one. With `limit = NameLimit(100, "...")`, it shows a counter and refuses longer text.
 - `Banner` is for a state that lasts, such as no connection. Wrap it in `AnimatedVisibility` to animate it.
-- `RefreshBox` needs a scrolling content. Also give the page a refresh button, because not everyone can pull.
+- `RefreshBox` needs a scrolling content. Put a `RefreshButton` in the app bar with the same `refreshing` and `onRefresh`, because not everyone can pull.
 - `ChoiceMenu` closes after a tap. An item with `combines = true` turns on or off and keeps the menu open.
-- `AddMenu` closes on the back gesture and before it runs an action. It does not close on a tap outside, so the page stays usable.
+- `AddMenu` fills the page, so put it last in a `Box` that fills the page and do not align it. It closes on the back gesture, on a tap outside and before it runs an action. While it is closed, touches reach the page.
 
 ### Update check (`:update`)
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
@@ -24,6 +26,8 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -36,6 +40,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.height
 import app.kit.theme.KitTheme
 import app.kit.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -271,6 +277,64 @@ class ExpressiveTest {
         compose.onNodeWithContentDescription("Add").performClick()
         compose.onNodeWithText("New playlist").performClick()
         assertEquals(listOf("new, open false"), calls)
+    }
+
+    @Test
+    fun addMenuClosesOnATapOutsideThatDoesNothingElse() {
+        val open = mutableStateOf(false)
+        var rowTaps = 0
+        show {
+            Box(Modifier.fillMaxSize()) {
+                SettingsRow("Night drive", onClick = { rowTaps++ })
+                AddMenu(open.value, { open.value = it }, listOf(AddAction("New playlist", icon) {}, AddAction("Import", icon) {}), icon, "Add")
+            }
+        }
+        compose.onNodeWithText("Night drive").performClick()
+        assertEquals(1, rowTaps)
+        compose.onNodeWithContentDescription("Add").performClick()
+        compose.waitForIdle()
+        assertEquals(true, open.value)
+        compose.onNodeWithText("Night drive").performTouchInput { click() }
+        compose.waitForIdle()
+        assertEquals(false, open.value)
+        assertEquals(1, rowTaps)
+        compose.onNodeWithText("Night drive").performClick()
+        assertEquals(2, rowTaps)
+    }
+
+    @Test
+    fun numberFieldGrowsWithTheTextSizeAndMovesBelowItsLabel() {
+        val fontScale = mutableFloatStateOf(1f)
+        show {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.floatValue)) {
+                NumberField("Minutes", 30, {}, 1..90, icon, "Type the minutes", "Enter 1 to 90")
+            }
+        }
+        fun field() = compose.onNodeWithContentDescription("Minutes").getBoundsInRoot()
+        fun label() = compose.onNodeWithText("Minutes").getBoundsInRoot()
+        assertEquals(120f, field().height.value, 0.5f)
+        compose.runOnIdle { fontScale.floatValue = 1.3f }
+        assertEquals(156f, field().height.value, 0.5f)
+        assertEquals(true, field().left > label().right)
+        compose.runOnIdle { fontScale.floatValue = 2f }
+        assertEquals(240f, field().height.value, 0.5f)
+        assertEquals(true, field().top > label().bottom)
+    }
+
+    @Test
+    fun refreshButtonIgnoresTapsWhileItRefreshes() {
+        val refreshing = mutableStateOf(false)
+        var refreshes = 0
+        show {
+            RefreshButton(refreshing.value, {
+                refreshes++
+                refreshing.value = true
+            }, icon, "Refresh")
+        }
+        compose.onNodeWithContentDescription("Refresh").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Refresh").assertIsNotEnabled().performClick()
+        assertEquals(1, refreshes)
     }
 
     @Test

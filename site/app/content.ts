@@ -161,7 +161,7 @@ export const entries: Entry[] = [
     title: "Filters and menus",
     names: ["FilterChips", "ChoiceMenu", "MenuChoice", "AddMenu", "AddAction"],
     text: "Chips for filters that combine, a menu for a sort order, and a floating button that opens a few ways to add something.",
-    notes: ["A tap on a menu item closes the menu, unless the item has `combines = true`."],
+    notes: ["A tap on a menu item closes the menu, unless the item has `combines = true`.", "Put `AddMenu` last in a `Box` that fills the page. A tap outside closes it."],
     code: `ChoiceMenu(
     expanded = sorting,
     onDismiss = { sorting = false },
@@ -324,9 +324,9 @@ NavDisplay(
   {
     id: "status",
     title: "Empty and error states",
-    names: ["StatusMessage", "Banner", "RefreshBox"],
+    names: ["StatusMessage", "Banner", "RefreshBox", "RefreshButton"],
     text: "A title, an explanation and one action, for empty, error and offline screens. It scrolls when the text does not fit.",
-    notes: ["While `actionLoading` is true, the button shows a loading indicator.", "If the page still has content, show a `Banner` above it instead.", "`RefreshBox` adds pull-to-refresh with the same loading indicator."],
+    notes: ["While `actionLoading` is true, the button shows a loading indicator.", "If the page still has content, show a `Banner` above it instead.", "`RefreshBox` adds pull-to-refresh with the same loading indicator. Put `RefreshButton` in the app bar for people who cannot pull."],
     code: `StatusMessage(
     title = "No connection",
     modifier = Modifier.fillMaxSize(),

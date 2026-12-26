@@ -5,8 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
@@ -65,13 +66,16 @@ private fun fieldWidth(digits: Int): Dp = when {
     else -> 186.dp
 }
 
+private val MaxFieldWidthBesideLabel = 200.dp
+
 internal fun numberIn(text: CharSequence, range: IntRange): Int? = text.toString().toIntOrNull()?.takeIf { it in range }
 
 /**
  * A row to pick a number from [range] with a scroll field, [index] of [count] in its group. The button with
  * [typeIcon] switches to the keyboard, and [errorText] shows while the typed number is not in [range].
  * [onValueChange] gets each number that passes the center, and never one outside [range]. [range] holds zero or
- * positive numbers of up to four digits. The digits keep their size at a larger font scale, because they are 57 sp.
+ * positive numbers of up to four digits. The field grows with the system text size. When it gets too wide to stand
+ * beside [label], it moves below.
  */
 @Composable
 fun NumberField(
@@ -91,39 +95,53 @@ fun NumberField(
     val scheme = MaterialTheme.colorScheme
     var typing by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf(false) }
-    Surface(modifier.fillMaxWidth(), ListItemDefaults.segmentedShapes(index, count).shape, scheme.surfaceContainer) {
-        Row(
-            Modifier.padding(horizontal = Space.S16, vertical = Space.S12),
-            horizontalArrangement = Arrangement.spacedBy(Space.S12),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f).alpha(if (enabled) 1f else DisabledAlpha)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                if (error) {
-                    Text(
-                        errorText,
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = scheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+    val density = LocalDensity.current
+    val digit = MaterialTheme.typography.displayLargeEmphasized.fontSize
+    val scale = with(density) { digit.toDp() } / digit.value.dp
+    val width = fieldWidth(range.last.toString().length)
+    val height = ScrollFieldDefaults.ScrollFieldHeight
+    val field: @Composable (Modifier) -> Unit = { size ->
+        CompositionLocalProvider(LocalDensity provides Density(density.density * scale, 1f)) {
+            if (typing) {
+                TypedNumber(label, value, onValueChange, range, errorText, enabled, error, { error = it }, { typing = false }, size)
+            } else {
+                key(range) { ScrolledNumber(label, value, onValueChange, range, enabled, size) }
             }
-            IconToggleButton(
-                checked = typing,
-                onCheckedChange = {
-                    typing = it
-                    error = false
-                },
-                shapes = IconButtonDefaults.toggleableShapes(),
-                enabled = enabled,
-            ) { Icon(typeIcon, typeLabel, Modifier.size(24.dp)) }
-            val size = Modifier.size(fieldWidth(range.last.toString().length), ScrollFieldDefaults.ScrollFieldHeight)
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, LocalDensity.current.fontScale.coerceAtMost(1f))) {
-                if (typing) {
-                    TypedNumber(label, value, onValueChange, range, errorText, enabled, error, { error = it }, { typing = false }, size)
-                } else {
-                    key(range) { ScrolledNumber(label, value, onValueChange, range, enabled, size) }
-                }
+        }
+    }
+    val heading: @Composable RowScope.() -> Unit = {
+        Column(Modifier.weight(1f).alpha(if (enabled) 1f else DisabledAlpha)) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            if (error) {
+                Text(
+                    errorText,
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = scheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        IconToggleButton(
+            checked = typing,
+            onCheckedChange = {
+                typing = it
+                error = false
+            },
+            shapes = IconButtonDefaults.toggleableShapes(),
+            enabled = enabled,
+        ) { Icon(typeIcon, typeLabel, Modifier.size(24.dp)) }
+    }
+    Surface(modifier.fillMaxWidth(), ListItemDefaults.segmentedShapes(index, count).shape, scheme.surfaceContainer) {
+        val padding = Modifier.padding(horizontal = Space.S16, vertical = Space.S12)
+        if (width * scale > MaxFieldWidthBesideLabel) {
+            Column(padding, verticalArrangement = Arrangement.spacedBy(Space.S12)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically, content = heading)
+                field(Modifier.fillMaxWidth().height(height))
+            }
+        } else {
+            Row(padding, Arrangement.spacedBy(Space.S12), Alignment.CenterVertically) {
+                heading()
+                field(Modifier.size(width, height))
             }
         }
     }

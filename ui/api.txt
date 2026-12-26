@@ -206,6 +206,7 @@ package app.kit.ui {
 
   public final class RefreshBoxKt {
     method @KotlinOnly @androidx.compose.runtime.Composable public static void RefreshBox(boolean refreshing, kotlin.jvm.functions.Function0<kotlin.Unit> onRefresh, optional androidx.compose.ui.Modifier modifier, optional boolean enabled, kotlin.jvm.functions.Function1<androidx.compose.foundation.layout.BoxScope,kotlin.Unit> content);
+    method @KotlinOnly @androidx.compose.runtime.Composable public static void RefreshButton(boolean refreshing, kotlin.jvm.functions.Function0<kotlin.Unit> onRefresh, androidx.compose.ui.graphics.painter.Painter icon, String label, optional androidx.compose.ui.Modifier modifier);
   }
 
   public final class RowsKt {
