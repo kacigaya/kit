@@ -50,7 +50,7 @@ import app.kit.theme.Space
 import app.kit.theme.ThemeMode
 
 /** Material opacity of disabled content. */
-private const val DisabledAlpha = 0.38f
+internal const val DisabledAlpha = 0.38f
 
 private fun switchIcon(name: String, lines: PathBuilder.() -> Unit) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).path(
     stroke = SolidColor(Color.Black),
@@ -60,7 +60,7 @@ private fun switchIcon(name: String, lines: PathBuilder.() -> Unit) = ImageVecto
     pathBuilder = lines,
 ).build()
 
-private val SwitchOn = switchIcon("on") {
+internal val SwitchOn = switchIcon("on") {
     moveTo(5f, 12.5f)
     lineTo(10f, 17.5f)
     lineTo(19f, 7f)
@@ -140,7 +140,7 @@ fun SettingsRow(
     val tile: (@Composable () -> Unit)? = icon?.let {
         {
             if (plainIcon) {
-                Icon(it, contentDescription = null, Modifier.size(20.dp).alpha(alpha), MaterialTheme.colorScheme.onSurfaceVariant)
+                RowIcon(it, enabled)
             } else {
                 IconTile(it, Modifier.size(40.dp).alpha(alpha), tileColor, iconColor)
             }
