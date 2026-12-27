@@ -1,0 +1,228 @@
+# kit
+
+> kit is a Material 3 Expressive library for Android apps built with Jetpack Compose. It provides a theme, the Allo typeface, layout tokens, reusable screens and controls, and an optional GitHub APK updater.
+
+## Find the right API
+
+This guide uses kit 0.5.0. Check the app's Gradle dependencies or version catalog before writing code. Before 1.0, a minor release can change the API. For another version, replace `v0.5.0` in the links below with the matching tag. For a composite build, read the checked-out kit source.
+
+- [Installation and usage](https://raw.githubusercontent.com/kacigaya/kit/v0.5.0/README.md) includes Gradle setup, the Git submodule option, behavior notes and integration rules.
+- [Interactive examples](https://kacigaya.github.io/kit/) show the components, Kotlin snippets and sample apps.
+- [Material 3 skill](https://kacigaya.github.io/material-3-skill/llms.txt) covers Material 3 design guidance. Use kit's signatures for kit-specific calls.
+- [Changelog](https://raw.githubusercontent.com/kacigaya/kit/main/CHANGELOG.md) lists changes and upgrade steps by release.
+
+Use these files to check names, types and required parameters. Metalava marks parameters with defaults as `optional`. Check the Kotlin source for default values and composable slots. Import top-level functions directly from their package.
+
+- [kit-theme API](https://raw.githubusercontent.com/kacigaya/kit/v0.5.0/theme/api.txt) — `app.kit.theme` for colors, typography, spacing, motion and system bars.
+- [kit-ui API](https://raw.githubusercontent.com/kacigaya/kit/v0.5.0/ui/api.txt) — `app.kit.ui` for screens, controls and helpers. Includes kit-theme.
+- [kit-update API](https://raw.githubusercontent.com/kacigaya/kit/v0.5.0/update/api.txt) — `app.kit.update` for GitHub release checks, downloads and installer UI. Includes kit-ui.
+
+## Add kit to an app
+
+Use Maven Central, minSdk 26 or higher and compileSdk 37.2. kit 0.5.0 exposes Compose BOM 2026.12.00, Material 3 1.5.0 and Kotlin stdlib 2.5.0. The library license is GPL-3.0-or-later.
+
+For components and theming, add this to the app's `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation("io.github.kacigaya:kit-ui:0.5.0")
+}
+```
+
+For theming alone, use `io.github.kacigaya:kit-theme:0.5.0`. Keep all kit modules on the same version. Add kit-update only to a build that distributes APKs through GitHub Releases.
+
+## Set up the theme
+
+Generate the app's fallback light and dark schemes from a seed color. The generator derives the package from the source path and the Kotlin property name from the file name. Regenerate the file when the seed changes.
+
+```sh
+uv run https://raw.githubusercontent.com/kacigaya/kit/v0.5.0/tools/gen_color_schemes.py "#3D5A98" app/src/main/kotlin/com/example/ui/theme/ExampleBrand.kt
+```
+
+In the activity's `onCreate`, call `setAppNightMode(this, savedMode)` after splash screen and theme setup, before the window attaches. Call it again when the user changes the app-wide mode. The app saves the preference. Inside `setContent`, call `AppTheme(mode, dynamicColor) { App() }` with the current values from app state.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import app.kit.theme.KitTheme
+import app.kit.theme.SystemBarIcons
+import app.kit.theme.ThemeMode
+import com.example.ui.theme.ExampleBrand
+
+@Composable
+fun AppTheme(mode: ThemeMode, dynamicColor: Boolean, content: @Composable () -> Unit) {
+    SystemBarIcons(mode)
+    KitTheme(brand = ExampleBrand, themeMode = mode, dynamicColor = dynamicColor) {
+        content()
+    }
+}
+```
+
+- `ThemeMode.System` is the default. The other choices are `ThemeMode.Light` and `ThemeMode.Dark`.
+- `KitTheme` defaults to `dynamicColor = true`. Android 12+ can use wallpaper colors. Set `dynamicColor = false` to always use the brand. Brand schemes follow system contrast on Android 14+.
+- Read colors, text styles and motion from `MaterialTheme.colorScheme`, `MaterialTheme.typography` and `MaterialTheme.motionScheme`. `ExampleBrand.copy(rond = 100f)` changes Allo's roundness from the default 50 to its maximum.
+- Use `Space.ScreenMargin` for horizontal margins (16 dp below 600 dp window width, 24 dp otherwise), `Space.CardPadding` for 16 dp and `Space.ContentMaxWidth` for 840 dp. Other steps are `Space.S2`, `S4`, `S8`, `S12`, `S16`, `S24`, `S32` and `S48`.
+- `readableOn(container, preferred)` keeps the preferred text color at 4.5:1 contrast or better and otherwise chooses black or white. `screenCornerRadius()` falls back to 28 dp before Android 12.
+- For custom text styles, use `kitTypography(rond)` or `alloFamily(opticalSize, rond)`. In kit-ui, `rememberMorphShape(polygon)` animates between `MaterialShapes` polygons as the input changes.
+
+## Build a settings screen
+
+Keep application state, persistence and navigation in the app. Pass values down and handle events in callbacks. Supply localized strings, accessibility labels and icons from app resources. Examples use English literals for clarity. For icons that take a `Painter`, use `painterResource` separately for each rendered size.
+
+`KitScreen` provides a collapsing top bar and a centered lazy list. Its content is a `LazyListScope`, so put each group inside `item { ... }`. Within a group, zero-based `index` and the visible row `count` determine the corners.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import app.kit.theme.ThemeMode
+import app.kit.ui.DynamicColorRow
+import app.kit.ui.KitScreen
+import app.kit.ui.SettingsGroup
+import app.kit.ui.ThemePicker
+import app.kit.ui.dynamicColorAvailable
+
+@Composable
+fun AppearanceScreen(
+    mode: ThemeMode,
+    onModeChange: (ThemeMode) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
+    backIcon: Painter,
+    onBack: () -> Unit,
+) {
+    val count = if (dynamicColorAvailable) 2 else 1
+    KitScreen(title = "Settings", backIcon = backIcon, backLabel = "Back", onBack = onBack) {
+        item {
+            SettingsGroup(title = "Appearance") {
+                ThemePicker(
+                    themeMode = mode,
+                    onThemeModeChange = onModeChange,
+                    title = "Theme",
+                    label = { it.name },
+                    index = 0,
+                    count = count,
+                )
+                if (dynamicColorAvailable) {
+                    DynamicColorRow(
+                        checked = dynamicColor,
+                        onCheckedChange = onDynamicColorChange,
+                        title = "Dynamic color",
+                        summary = "Use colors from your wallpaper",
+                        index = 1,
+                        count = count,
+                    )
+                }
+            }
+        }
+    }
+}
+```
+
+- Use `SectionTitle` for a standalone section heading. `SettingsGroup(title = ...)` already adds one.
+- Use `SettingsRow` with `checked` and `onCheckedChange` for a switch, `onClick` for a button, or neither callback for information. The entire row handles the action. Icons are plain by default. Set `plainIcon = false` for an `IconTile`.
+- `LanguageRow` opens Android's per-app language settings. Count it only when `appLanguageAvailable` is true (Android 13+). Declare supported locales with `generateLocaleConfig` or `android:localeConfig`.
+- `ChoiceButtons` takes a list of `Choice` values and a selected index. It switches to radio rows at 1.5× font scale by default. For long labels, put `RadioRow` items in `SettingsGroup(Modifier.selectableGroup())`.
+- `SliderRow` takes a Float and app-formatted `valueText`. Use `onValueChangeFinished` for expensive saves. `NumberField` accepts an integer range within 0..9999 and reports changes while scrolling. `ProgressRow` can replace a row with a summary during a download.
+
+## Navigate and select items
+
+- Use `AdaptiveNavigation` for top-level destinations. Pass a list of `Triple(key, label, icon)` with a composable icon lambda, the selected key and `onSelect`. At 600 dp it switches from a floating bar to a rail and preserves page state. Add the content lambda's bottom padding to the end of the list. Handle system insets separately.
+- Use `FloatingNavBar` for a floating bar at every width. To hide it on scroll, share the same scroll behavior with the content's `Modifier.nestedScroll`.
+- For Navigation 3 predictive back, use `rememberBackCard { backStack.size }`, wrap entry content in `BackCardPage` through a `NavEntryDecorator`, and pass `predictivePopTransitionSpec = { BackCardTransform }` to `NavDisplay`. Let `NavDisplay` handle back.
+- Use `SelectionToolbar` for actions on multiple selected items. Put frequently used `SheetAction` values first. Overflow actions move into a menu.
+
+## Search, filter and refresh
+
+- `SearchField` takes `query`, `onQueryChange`, `label`, `icon`, `clearLabel` and `clearIcon`. Filter the data in the app and announce the result count in a polite live region.
+- `FilterChips` takes labels, a set of selected indices and `onToggle` for the tapped index. Use `ChoiceMenu` for grouped `MenuChoice` items. A choice with `combines = true` keeps the menu open.
+- Wrap scrollable content in `RefreshBox`. Put `RefreshButton` in the top bar and share `refreshing` and `onRefresh` so users can refresh without pulling.
+- For initial loading, use `LoadingPane` or a labeled `Skeleton` containing `Bone` and `TextBone` placeholders. If content remains usable, show a `Banner` above it.
+- Use `StatusMessage` for empty results or errors. It fills the width by default. For a full screen, set the height as well.
+
+```kotlin
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.kit.ui.StatusMessage
+
+@Composable
+fun LoadError(retrying: Boolean, retry: () -> Unit) {
+    StatusMessage(
+        title = "Could not load songs",
+        body = "Check your connection and try again.",
+        modifier = Modifier.fillMaxSize(),
+        actionLabel = "Retry",
+        onAction = retry,
+        actionLoading = retrying,
+    )
+}
+```
+
+While `actionLoading` is true, the button ignores taps. Pair `secondaryLabel` with `onSecondary` for an alternative action.
+
+## Show actions and dialogs
+
+- `ActionSheet` presents `SheetAction` items for one object. It closes before running an action, so the callback can open a dialog.
+- `SplitButton` combines a main action with an `AboutMenu` of related `AboutMenuItem` actions. For multiple creation actions, pass `AddAction` items to `AddMenu` and place it last in a full-size `Box` so it can handle outside taps.
+- `NameDialog` trims input and rejects blank names. Pass `NameLimit` for a character counter and maximum length.
+- `DateDialog` returns a `LocalDate` and `TimeDialog` returns a `LocalTime`. Use `selectable` to restrict dates. The app combines the values, applies a time zone and checks the result.
+
+The caller removes dialogs on both confirmation and dismissal. This example uses a single action row and keeps only the dialog visibility in local state.
+
+```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import app.kit.ui.ConfirmDialog
+import app.kit.ui.SettingsRow
+
+@Composable
+fun ClearHistoryRow(onClear: () -> Unit) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    SettingsRow(title = "Clear history", onClick = { confirming = true })
+    if (confirming) {
+        ConfirmDialog(
+            title = "Clear history?",
+            text = "This removes all recent searches.",
+            confirmLabel = "Clear",
+            cancelLabel = "Cancel",
+            destructive = true,
+            onConfirm = {
+                confirming = false
+                onClear()
+            },
+            onDismiss = { confirming = false },
+        )
+    }
+}
+```
+
+## About, licenses and helpers
+
+- `AboutScreen` takes app identity, version and content from the app. Use `AboutDeveloperRow` for a bundled avatar and developer details, and `AboutLinkRow` for links. Put `AboutWhatsNewButton` in the `action` slot.
+- `ProjectLinks(repoUrl, version)` builds GitHub links including `release`, `issues` and `privacy`. Pass the app version without a leading v. `openLink(context, url)` accepts https, http, mailto and tel. Handle false if the link is rejected or no app can open it.
+- `LicensesScreen` displays `LicenseGroup` values containing `LicenseEntry` items. Add `LicenseSearch` for filtering or `LicenseDetails` for expandable summaries. In `onOpen`, navigate to `LicenseTextScreen` with the full text from the app.
+- Pass `rememberTimeFormatter()` to `formatListDate(instant, timeFormatter)` for localized list timestamps. Use `dayGroup(instant, today)` to choose a localized heading for `DayGroup.Today`, `Yesterday` or `Earlier`.
+
+## Optional GitHub APK updates
+
+Add `io.github.kacigaya:kit-update:0.5.0` only to the GitHub distribution flavor. Exclude it from Google Play and F-Droid builds. It adds INTERNET, REQUEST_INSTALL_PACKAGES and a FileProvider to the manifest. Document requests to GitHub in the app's privacy notes.
+
+Create one `UpdateController` per app, for example in an activity-scoped AndroidViewModel. Replace the sample repository and APK naming rule with the app's release convention. Import `UpdateController` and `UpdateSource` from `app.kit.update`. Here `versionName` is the installed app version.
+
+```kotlin
+val updates = UpdateController(
+    context = application,
+    scope = viewModelScope,
+    source = UpdateSource("example", "app", userAgent = "Example/$versionName") {
+        "example-$it.apk"
+    },
+    currentVersion = versionName,
+)
+```
+
+- Use version names like `1.2.3` and tags like `v1.2.3`. Supported prerelease suffixes are `-alpha.N`, `-beta.N` and `-rc.N`. Stable installs receive stable releases only. Publish the matching APK and a sha256sum-format `SHA256SUMS.txt` asset.
+- Call `updates.check()` at launch if automatic checks are enabled. The normal interval is 24 hours, with a new check at launch for a pending offer. Use `updates.check(force = true)` for a manual check. Keep these calls outside the composable body.
+- Collect `state`, `visible` and `lastCheck` as StateFlows. Connect `UpdateCheckRow` to `updates::show`. Pass the collected state and visibility, app-provided `UpdateStrings` and icon to `UpdateSheet`.
+- Bind `onUpdate = updates::install`, `onCancel = updates::cancel` and `onHide = updates::hide`. Hiding lets the download continue. Canceling keeps the offer. `dismiss()` discards it. In `UpdateState.Ready`, the user can open the system installer.
