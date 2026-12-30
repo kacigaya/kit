@@ -151,6 +151,9 @@ fun SettingsRow(
     val colors = ListItemDefaults.segmentedColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        selectedContentColor = MaterialTheme.colorScheme.onSurface,
+        selectedSupportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        selectedTrailingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     )
     when {

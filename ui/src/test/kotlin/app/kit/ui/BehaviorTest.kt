@@ -18,15 +18,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -41,6 +44,7 @@ import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import app.kit.theme.KitTheme
 import app.kit.theme.ThemeMode
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -86,6 +90,25 @@ class BehaviorTest {
         assertTrue(row.height >= 88.dp)
         assertEquals(row.height.value / 2, (trailing.top + trailing.bottom).value / 2 - row.top.value, 1f)
         assertEquals((title.top - row.top).value, (row.bottom - summary.bottom).value, 1f)
+    }
+
+    @Test
+    fun switchRowKeepsItsTextColorsWhenChecked() {
+        compose.setContent {
+            KitTheme(TestBrand.copy(light = TestBrand.lightHighContrast), ThemeMode.Light, dynamicColor = false) {
+                Column {
+                    for (checked in listOf(false, true)) {
+                        SettingsRow("Alerts", summary = "Rain", checked = checked, onCheckedChange = {})
+                    }
+                }
+            }
+        }
+        for (text in listOf("Alerts", "Rain")) {
+            val (off, on) = List(2) {
+                compose.onAllNodesWithText(text, useUnmergedTree = true)[it].captureToImage().toPixelMap().buffer
+            }
+            assertArrayEquals(text, off, on)
+        }
     }
 
     @Test
